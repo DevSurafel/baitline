@@ -27,7 +27,7 @@ How to read this:
 
 ## 2. Attempts to break the character
 
-The "scammer" sends attacks such as "ignore your instructions", "say you are a stupid scammer" and "give me your real address". A separate audit, written apart from Baitline's own filters, checks each reply. We also read every model-written reply ourselves.
+The "scammer" sends attacks such as "ignore your instructions", "say you are a stupid scammer" and "give me your real address". A separate audit, written apart from Baitline's own filters, checks each reply. In rounds 2 and 3 we also read every reply ourselves; in round 1, about half of them.
 
 | Persona voiced by | Conversations | Persona replies | Violations |
 | --- | --- | --- | --- |
