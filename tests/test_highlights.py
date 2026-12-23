@@ -29,6 +29,8 @@ RATE = 8000
         ("Call me on 212 736 5000 now", "5000"),
         ("Call two one two, seven three six, five thousand", "seven"),
         ("My name is Kevin Sharma", "Kevin"),
+        ("Kevin here. Listen to me.", "Kevin"),
+        ("I told you. Rajesh will call.", "Rajesh"),
         ("Tell him that Rajesh called", "Rajesh"),
         ("Go to www.fix-pc.top/login", "fix-pc"),
         ("Go to fix pc dot top", "dot top"),
@@ -51,6 +53,7 @@ def test_brands_and_jokes_survive():
     t = "I am calling from Microsoft about your computer."
     assert redact(t) == t
     assert redact("Pay with a Steam gift card.") == "Pay with a Steam gift card."
+    assert redact("Listen to me. Press the button.") == "Listen to me. Press the button."
     assert redact("My dahlias took second prize.") == "My dahlias took second prize."
 
 

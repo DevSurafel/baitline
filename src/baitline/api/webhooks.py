@@ -97,7 +97,13 @@ async def twilio_sms(request: Request) -> Response:
     form = await _twilio_form(request)
     adapter = request.app.state.adapters.get("twilio_sms")
     if adapter and form.get("From") and form.get("Body"):
-        i = Inbound(Channel.SMS, "twilio", form["From"], form["Body"])
+        i = Inbound(
+            Channel.SMS,
+            "twilio",
+            form["From"],
+            form["Body"],
+            meta={"message_id": form.get("MessageSid", "")},
+        )
         if adapter.is_forwarder(form["From"]):
             await adapter.engine.analyse_only(i)
         else:
@@ -187,7 +193,7 @@ async def telnyx_sms(request: Request) -> dict[str, bool]:
     if data.get("event_type") == "message.received" and p.get("direction") == "inbound" and adapter:
         sender, text = (p.get("from") or {}).get("phone_number"), p.get("text")
         if sender and text:
-            i = Inbound(Channel.SMS, "telnyx", sender, text)
+            i = Inbound(Channel.SMS, "telnyx", sender, text, meta={"message_id": p.get("id", "")})
             if adapter.is_forwarder(sender):
                 await adapter.engine.analyse_only(i)
             else:
@@ -288,7 +294,13 @@ async def whatsapp(request: Request) -> dict[str, bool]:
             for m in (change.get("value") or {}).get("messages") or []:
                 if m.get("type") != "text":
                     continue
-                i = Inbound(Channel.WHATSAPP, "whatsapp", str(m["from"]), m["text"]["body"])
+                i = Inbound(
+                    Channel.WHATSAPP,
+                    "whatsapp",
+                    str(m["from"]),
+                    m["text"]["body"],
+                    meta={"message_id": m.get("id", "")},
+                )
                 if adapter.is_forwarder(i.counterpart):
                     await adapter.engine.analyse_only(i)
                 else:

@@ -21,6 +21,7 @@ class ChannelAdapter(ABC):
     def __init__(self, engine: Engine):
         self.engine = engine
         self.settings = engine.settings
+        self._seen: dict[str, None] = {}
         self._tasks: set[asyncio.Task[Any]] = set()
 
     async def send(self, permit: SendPermit, context: dict[str, Any] | None = None) -> None:
@@ -39,7 +40,20 @@ class ChannelAdapter(ABC):
     def message_cost(self) -> float:
         return 0.0
 
+    def is_repeat(self, message_id: str) -> bool:
+        """Providers deliver webhooks again when they are unsure, so each message counts once."""
+        if not message_id:
+            return False
+        if message_id in self._seen:
+            return True
+        self._seen[message_id] = None
+        while len(self._seen) > 5000:
+            self._seen.pop(next(iter(self._seen)))
+        return False
+
     async def receive(self, i: Inbound, context: dict[str, Any] | None = None) -> Reply | None:
+        if self.is_repeat(str(i.meta.get("message_id", ""))):
+            return None
         reply = await self.engine.handle(i)
         if reply:
             self._spawn(self._send_later(reply, context or {}))

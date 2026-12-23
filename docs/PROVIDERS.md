@@ -39,6 +39,8 @@ Set `BAITLINE_PUBLIC_BASE_URL` to your exact public `https://` address first. Si
 
 Docs: [Media Streams](https://www.twilio.com/docs/voice/media-streams/websocket-messages), [webhook security](https://www.twilio.com/docs/usage/webhooks/webhooks-security). In the US, SMS from local numbers may also need A2P 10DLC registration.
 
+Caller numbers on calls and texts can be faked, and no provider check rules that out completely. A reply to a faked number reaches a stranger, which is one more reason to look at flagged conversations every day.
+
 ### Telnyx
 
 1. Buy a number. Copy the API key and the public key (for webhook signatures) into `.env`.
@@ -64,7 +66,9 @@ Baitline sends only free-form replies inside the [24-hour customer service windo
 
 ### Email
 
-Use a separate mailbox with IMAP and SMTP. Baitline checks it every minute, answers in the same thread after 5 to 10 minutes, and ignores newsletters, bounces and automatic replies. If your host needs an app password, create one.
+Use a separate mailbox with IMAP and SMTP. Baitline checks it every minute, answers in the same thread after 5 to 10 minutes, and ignores newsletters, bounces and automatic replies.
+
+Scammers often put an innocent person's address in the From line. So Baitline answers only when your mail host confirmed the sender (SPF, DKIM or DMARC, read from the `Authentication-Results` header). Other mail is analysed and never answered. If your host does not add that header, Baitline will not answer anything; test this with a message from another account. If your host needs an app password, create one.
 
 ## Speech and language models
 

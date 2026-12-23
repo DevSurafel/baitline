@@ -109,7 +109,7 @@ MAIL = dict(imap_host="i", smtp_host="s", email_user="bait@home.example", email_
 def mail(**headers) -> bytes:
     m = EmailMessage(policy=email.policy.SMTP)
     base = {"From": "Prince <prince@win.example>", "To": "bait@home.example", "Subject": "You have won",
-            "Message-ID": "<1@win.example>"}  # fmt: skip
+            "Message-ID": "<1@win.example>", "Authentication-Results": "mx.home.example; dmarc=pass"}  # fmt: skip
     for k, v in {**base, **{k.replace("_", "-"): v for k, v in headers.items()}}.items():
         m[k] = v
     m.set_content("Claim your lottery prize.\n\nOn Monday X wrote:\n> old text")
@@ -145,6 +145,45 @@ async def test_email_loops_and_forwards_get_no_reply(make_engine, monkeypatch):
     async with a.engine.db.session() as s:
         (only,) = list(await s.scalars(select(Conversation)))  # the forwarded one was analysed
         assert only.end_reason == "forwarded_for_analysis"
+
+
+async def test_spoofed_senders_are_never_answered(make_engine, monkeypatch):
+    a = EmailAdapter(await make_engine(**MAIL))
+    out = []
+    monkeypatch.setattr(a, "_smtp_send", out.append)
+    await a.on_message(mail(Authentication_Results="mx; spf=fail; dkim=none; dmarc=fail"))
+    await drain(a)
+    assert out == []
+
+
+@pytest.mark.parametrize(
+    "header,ok",
+    [
+        ("mx; dmarc=pass header.from=win.example", True),
+        ("mx; dkim=pass header.d=mail.win.example", True),
+        ("mx; spf=pass smtp.mailfrom=bounce@win.example", True),
+        ("mx; dkim=pass header.d=evil.example", False),
+        ("mx; spf=pass smtp.mailfrom=x@evil.example", False),
+        ("mx; spf=fail smtp.mailfrom=x@win.example; dkim=fail header.d=win.example", False),
+    ],
+)
+def test_sender_authentication(header, ok):
+    from baitline.channels.email import is_authenticated
+
+    m = email.message_from_bytes(mail(Authentication_Results=header), policy=email.policy.default)
+    assert is_authenticated(m) is ok
+
+
+def test_first_header_wins():
+    from baitline.channels.email import is_authenticated
+
+    raw = b"Authentication-Results: mx; dmarc=fail\r\n" + mail()
+    assert not is_authenticated(email.message_from_bytes(raw, policy=email.policy.default))
+
+
+async def test_repeated_webhooks_count_once(make_engine):
+    a = TwilioSMS(await make_engine(**TWILIO))
+    assert not a.is_repeat("SM1") and a.is_repeat("SM1") and not a.is_repeat("")
 
 
 def test_email_parsing():

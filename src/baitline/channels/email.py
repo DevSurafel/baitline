@@ -21,6 +21,7 @@ from typing import Any
 
 from baitline.channels.base import ChannelAdapter
 from baitline.engine.conversation import Engine, Inbound
+from baitline.intel.extract import registered_domain
 from baitline.models import Channel
 
 log = logging.getLogger("baitline.email")
@@ -37,6 +38,31 @@ def is_automated(msg: EmailMessage) -> bool:
         or msg.get("List-Id")
         or msg.get("X-Autoreply")
     )
+
+
+def is_authenticated(msg: EmailMessage) -> bool:
+    """True when our own mail host confirmed the sender's domain (SPF, DKIM or DMARC).
+
+    Scammers often write an innocent person's address in "From". Only the first
+    Authentication-Results header counts, because the receiving host adds it on top; lower ones may
+    have been written by the sender.
+    """
+    results = msg.get_all("Authentication-Results") or []
+    if not results:
+        return False
+    head = " ".join(str(results[0]).split()).lower()
+    if re.search(r"\bdmarc=pass\b", head):
+        return True
+    domain = parseaddr(str(msg.get("From", "")))[1].rpartition("@")[2].lower()
+    ours = registered_domain(domain) or domain
+    for pattern in (
+        r"\bdkim=pass\b[^;]*?\bheader\.(?:d=|i=[^@;\s]*@)([\w.-]+)",
+        r"\bspf=pass\b[^;]*?\bsmtp\.mailfrom=(?:[^@;\s]*@)?([\w.-]+)",
+    ):
+        for m in re.finditer(pattern, head):
+            if (registered_domain(m[1]) or m[1]) == ours or m[1].endswith(f".{domain}"):
+                return True
+    return False
 
 
 def body_text(msg: EmailMessage) -> str:
@@ -123,6 +149,11 @@ class EmailAdapter(ChannelAdapter):
         inbound = Inbound(
             Channel.EMAIL, self.provider, sender, f"{subject}\n{text}".strip(), meta=meta
         )
+        meta["message_id"] = _header(msg.get("Message-ID"))
+        if self.settings.email_require_auth and not is_authenticated(msg):
+            if not self.is_repeat(meta["message_id"]):
+                await self.engine.analyse_only(inbound)  # maybe spoofed: learn from it, say nothing
+            return
         if self.is_forwarder(sender):
             await self.engine.analyse_only(inbound)
             return

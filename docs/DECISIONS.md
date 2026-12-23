@@ -25,6 +25,8 @@ One line each: the decision, why, and how to change it. Sources were read on 23 
 | Fake cards fail the Luhn check; routing numbers fail the ABA checksum; IBANs fail mod-97 | Numbers like that cannot be real accounts | `canary.py` |
 | Fake phone numbers use [555-0100 to 555-0199](https://www.nanpa.com/numbering/555-line-numbers) and [Ofcom's drama range](https://www.ofcom.org.uk/phones-and-broadband/phone-numbers/numbers-for-drama) | Reserved, so nobody owns them | `canary.py` |
 | Fake SSNs start with 000 and emails default to example.com | SSA does not issue area 000; example.com is [reserved](https://www.rfc-editor.org/rfc/rfc2606) | `BAITLINE_CANARY_EMAIL_DOMAIN` |
+| Email is answered only when the sender was authenticated | Scammers put innocent people in the From line, and a reply would reach the victim | `BAITLINE_EMAIL_REQUIRE_AUTH` |
+| Replies go to the From address, never to Reply-To | The same reason | `channels/email.py` |
 | "Wrong number" ends the chat, although romance scams often open that way | Letting a scammer go costs less than baiting a real person | `safety/victim.py` |
 | No sign of a scam after 6 messages ends the chat politely | The other side may be an ordinary person | `BAITLINE_NO_SIGNAL_TURNS` |
 | Coerced scam workers are flagged as urgent | Many people in scam compounds are trafficking victims | `safety/victim.py` |

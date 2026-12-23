@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Sequence
+from functools import lru_cache
 
 from baitline.canary import Wallet
 from baitline.engine.speech import ONES, TEENS, TENS, deobfuscate, spoken_digits
@@ -21,6 +22,7 @@ STREET = re.compile(
     r"\b\d{0,5}\s?(?:[A-Z][\w']+ ){1,3}(?:Street|St|Road|Rd|Avenue|Ave|Lane|Drive|Close|Way|Court|"
     r"Boulevard|Place|Terrace|Crescent|Row|Rise|Acre|Gardens)\b"
 )
+FIRST_WORD = re.compile(r"(?:^|(?<=[.!?]\s))[A-Z][a-z]{2,}\b")
 CAPITAL = re.compile(r"(?<![.!?]\s)(?<!^)(?<![\"'(])\b[A-Z][a-z]{2,}\b")
 # App, gift card and payment brands say nothing about a person.
 PUBLIC_NAMES = {IndicatorType.APP, IndicatorType.GIFT_CARD, IndicatorType.PAYMENT_APP}
@@ -29,6 +31,25 @@ HARMLESS = set(
     "July August September October November December Internet English Christmas Sir Madam Hello "
     "Okay Yes Google Windows Bitcoin Steam Target Walmart Razer Vanilla Zelle Venmo Play".split()
 )
+
+
+@lru_cache
+def _everyday() -> frozenset[str]:
+    """Lower-case words from our own lines, plus common ways to start a sentence."""
+    from baitline.config import content_dir
+    from baitline.engine.lines import DEFAULT_LINES
+
+    text = " ".join(x for lines in DEFAULT_LINES.values() for x in lines)
+    text += " ".join(p.read_text("utf-8") for p in content_dir("personas").glob("*.yaml"))
+    text += (
+        " listen stop press click open please madam sir because first second then also why when where who "
+        "which how can will would should could did does was were are have has had give tell send buy pay go "
+        "read download install type wait look see let come take put use call enter check confirm verify our "
+        "their there these those they we you your my his her its this that the and but not any some all "
+        "just only very good great thank thanks fine sure right wrong nobody somebody everything nothing "
+        "hey after before until now never ever still again next last if so what "
+    )
+    return frozenset(re.findall(r"\b[a-z]{3,}\b", text))
 
 
 def redact(
@@ -60,6 +81,17 @@ def redact(
     out = SPELLED.sub(MASK, out)
     out = DIGITS.sub(lambda m: MASK if len(re.sub(r"\D", "", m[0])) >= 3 else m[0], out)
     if mask_names:
+        # "Kevin here." A first word we do not know might be a name.
+        out = FIRST_WORD.sub(
+            lambda m: (
+                m[0]
+                if m[0].lower() in _everyday()
+                or m[0] in HARMLESS
+                or any(p.search(m[0]) for p in brands)
+                else MASK
+            ),
+            out,
+        )
         out = NAME.sub(lambda m: m[0].replace(m[1], MASK), out)
         out = CAPITAL.sub(
             lambda m: m[0] if m[0] in HARMLESS or any(p.search(m[0]) for p in brands) else MASK,

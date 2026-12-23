@@ -110,6 +110,8 @@ class Settings(BaseSettings):
     smtp_port: int = 465
     email_user: str | None = None
     email_password: SecretStr | None = None
+    # Answer only mail whose sender was authenticated, so spoofed victims never get a reply.
+    email_require_auth: bool = True
     email_poll_s: int = Field(60, ge=10)
     email_min_delay_s: int = Field(300, ge=0)
 
