@@ -10,14 +10,17 @@ import wave
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from baitline.config import Settings
 from baitline.db import Conversation, Turn
 from baitline.highlights.redact import MASK, leaks, redact
 from baitline.models import Channel, Role
+
+if TYPE_CHECKING:
+    import numpy as np  # installed with the voice extra, and only needed for video clips
 
 WATERMARK = "Recorded by a Baitline AI decoy"
 WATERMARK_SIM = "Simulated conversation, made with Baitline"
@@ -146,6 +149,8 @@ def safe_audio(
     This is an allow-list: everything starts silent, and only turns with timing and with nothing
     redacted are copied in. A redacted turn becomes a beep for its whole length.
     """
+    import numpy as np
+
     n = int(length * rate)
     caller, persona = np.zeros(n, np.int16), np.zeros(n, np.int16)
     for ln in lines:
@@ -189,6 +194,10 @@ def call_mp4(
 ) -> Path:
     if not shutil.which("ffmpeg"):
         raise ClipRefused("ffmpeg is not installed")
+    try:
+        import numpy as np
+    except ImportError:
+        raise ClipRefused("video clips need the voice extra") from None
     if any(ln.t0 is None or ln.t1 is None or ln.t1 <= ln.t0 for ln in lines):
         raise ClipRefused("some turns have no timing, so their audio cannot be redacted safely")
     offset = min(ln.t0 for ln in lines if ln.t0 is not None)
