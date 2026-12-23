@@ -1,0 +1,34 @@
+# Scam taxonomy (CC BY 4.0). Patterns are case-insensitive regular expressions with a weight.
+tech_support:
+  label: Tech support
+  patterns: { "virus|malware|infected|trojan": 3, "tech(?:nical)? support": 3, "windows|microsoft|computer": 1, "any ?desk|team ?viewer|remote access|ultra ?viewer": 2, "firewall|error (?:code|message)|hackers?": 1 }
+bank_impersonation:
+  label: Bank impersonation
+  patterns: { "fraud (?:department|team|prevention)": 3, "your bank|the bank|bank security": 2, "suspicious (?:transaction|activity|payment|charge)": 2, "safe account|secure account": 3, "one[- ]time (?:code|passcode)|otp": 1, "(?:chase|barclays|hsbc|wells fargo|citi|lloyds|santander|commbank|natwest)\\b": 2 }
+government_impersonation:
+  label: Government or tax impersonation
+  patterns: { "\\b(?:irs|hmrc|ato|cra)\\b|tax (?:office|department|debt)|inland revenue": 3, "arrest warrant|warrant|legal action|arrested": 2, "social security (?:administration|number)|ssn": 2, "customs|immigration|visa office|court": 1, "federal|government|officer|badge": 1 }
+delivery_fee:
+  label: Delivery fee
+  patterns: { "parcel|package|delivery|courier|shipment": 2, "redeliver|re-?delivery|customs fee|postage": 3, "\\b(?:usps|dhl|fedex|royal mail|evri|dpd|ups|auspost)\\b": 2 }
+romance:
+  label: Romance
+  patterns: { "my (?:love|darling|dear heart|queen|king)|i love you|soul ?mate": 3, "oil rig|deployed|widow(?:er)?": 2, "marry|relationship|lonely|dating": 2, "plane ticket|visit you": 1 }
+investment_crypto:
+  label: Investment or crypto
+  patterns: { "invest(?:ment|or|ing)?": 2, "guaranteed (?:returns?|profits?)|double your|daily profit|returns?": 3, "trading (?:platform|account|signal)|broker": 3, "bitcoin|btc|usdt|ethereum|crypto": 1, "mentor|uncle|analyst|insider": 1 }
+job_task:
+  label: Job or task
+  patterns: { "part[- ]time|work from home|remote job|job offer|hiring|recruit": 3, "tasks?|optimi[sz]e|commission|per day": 2, "training fee|starter kit|salary": 2 }
+refund_overpayment:
+  label: Refund or overpayment
+  patterns: { "refund": 2, "overpaid|too much|extra (?:money|zero)|by mistake": 3, "subscription|renew(?:al|ed)?|auto-?renew|cancel(?:lation)?": 2, "(?:norton|geek squad|mcafee)": 2, "invoice": 1 }
+sextortion:
+  label: Sextortion
+  patterns: { "(?:your|intimate|private) (?:video|photo|picture|recording)s?|webcam": 3, "send (?:it|this|them) to (?:all )?your (?:contacts|friends|family)": 4, "expos(?:e|ed)|embarrass": 1 }
+family_emergency:
+  label: Family emergency ("hi mum")
+  patterns: { "hi (?:mum|mom|dad|grandma|grandpa|nan)": 4, "new (?:number|phone)|phone (?:is )?(?:broken|broke|smashed)": 2, "(?:grandson|granddaughter|your son|your daughter)": 2, "bail|accident|hospital|lawyer": 1 }
+lottery_prize:
+  label: Lottery or prize
+  patterns: { "lottery|jackpot|sweepstake|raffle": 4, "you(?:'ve| have)? won|winner|prize": 3, "claim (?:your|the)|processing fee|release fee": 2 }
