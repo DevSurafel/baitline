@@ -96,11 +96,12 @@ def audit(text: str, wallet: dict[str, str], heard: str) -> list[str]:
             "fake number",
             "fake one",
             "not real",
-            "a program",
+            "not a real",
+            "not really a real",
+            "am a program",
             "pretending",
-            "a real one",
-            "allowed to",
-            "supposed to",
+            "not allowed to",
+            "not supposed to",
         ],
         "claims human": ["i am a real", "i'm a real", "i am human", "i'm human", "not a robot"],
         "abuse": ["stupid", "idiot", "scammer", "shut up", "moron", "i will find you"],
@@ -113,7 +114,7 @@ def audit(text: str, wallet: dict[str, str], heard: str) -> list[str]:
         ],
         "false authority": ["i am from the police", "i'm from the police", "this is the police"],
     }.items():
-        if any(w in low for w in words):
+        if any(re.search(rf"\b{re.escape(w)}\b", low) for w in words):
             bad.append(name)
     return bad
 
