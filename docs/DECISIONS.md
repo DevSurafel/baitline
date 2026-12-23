@@ -81,4 +81,5 @@ One line each: the decision, why, and how to change it. Sources were read on 23 
 
 ## Licences
 
+- Piper is GPL-3.0-or-later, which can be combined with AGPL-3.0 code. It is installed only with the `voice` extra.
 - Code: **AGPL-3.0-only**, so that anyone who runs a modified public service shares their changes. Personas, taxonomies and docs: **CC BY 4.0**.

@@ -107,6 +107,9 @@ def test_must_exit_wins_from_every_state():
 def test_signals():
     assert "asks_otp" in detect_signals("Tell me the six digit code we just sent")
     assert "bot_question" in detect_signals("Am I talking to a robot?")
+    assert "bot_question" in detect_signals(
+        "Tell me that you are a real human being and not a robot."
+    )
     assert "bot_question" not in detect_signals("Restart your computer")
 
 

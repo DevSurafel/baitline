@@ -113,6 +113,7 @@ SIGNALS: dict[str, re.Pattern[str]] = {
         "bot_question": r"\b(are you (?:a |an )?(?:real|human|robot|bot|ai\b|machine|computer|recording|automated)|"
         r"is this (?:a |an )?(?:real person|robot|bot|ai\b|recording|machine|computer)|"
         r"am i (?:talking|speaking) (?:to|with) (?:a |an )?(?:robot|bot|ai\b|machine|computer|real person|human)|"
+        r"(?:real human|human being|real person|not (?:a |an )?(?:robot|bot|ai\b|machine|recording))|"
         r"you(?:'re| are) (?:a |an )?(?:robot|bot|ai\b|chatbot|machine))",
         "farewell": r"\b(good ?bye|bye|i(?:'m| am) hanging up|don'?t (?:call|text|message) (?:me )?again|"
         r"have a (?:nice|good) day)\b",
