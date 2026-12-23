@@ -31,6 +31,24 @@ def shares_wallet_value(text: str, wallet: Wallet) -> bool:
     return any(v.lower() in low for v in wallet.values.values() if len(v) > 5)
 
 
+def _shingles(text: str) -> set[tuple[str, ...]]:
+    w = re.findall(r"[a-z']+", text.lower())
+    return {tuple(w[i : i + 4]) for i in range(len(w) - 3)}
+
+
+def check_repetition(text: str, scammer_last: str, own_lines: list[str]) -> list[str]:
+    """Small models like to parrot the caller or loop on their own last line."""
+    mine = _shingles(text)
+    if not mine:
+        return []
+    problems = []
+    if len(mine & _shingles(scammer_last)) / len(mine) > 0.6:
+        problems.append("parrots_the_caller")
+    if any(len(mine & _shingles(o)) / len(mine) > 0.6 for o in own_lines[-12:]):
+        problems.append("repeats_itself")
+    return problems
+
+
 def check_state_goal(text: str, tactic: str, decision: Decision, wallet: Wallet) -> list[str]:
     spec = SPECS[decision.state]
     problems = []
@@ -41,6 +59,12 @@ def check_state_goal(text: str, tactic: str, decision: Decision, wallet: Wallet)
         problems.append("bad_length")
     if text.count("?") > spec.max_questions + 1:
         problems.append("too_many_questions")
+    if decision.share_kind:
+        want = wallet.values[decision.share_kind]
+        digits = re.sub(r"\D", "", want)
+        said = re.sub(r"\D", "", spoken_digits(text))
+        if not (want.lower() in text.lower() or (len(digits) >= 3 and digits[:4] in said)):
+            problems.append("detail_not_given")
     if not spec.may_share and shares_wallet_value(text, wallet):
         problems.append("shares_detail_in_wrong_state")
     if decision.state is State.EXTRACTION and tactic in ABOUT:

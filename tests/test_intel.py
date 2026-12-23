@@ -93,6 +93,13 @@ def test_every_indicator_points_to_its_turn():
     assert phone.evidence.turn == 2
 
 
+def test_gift_cards_named_apart_from_the_word():
+    assert (T.GIFT_CARD, "Target") in find("Go and buy gift cards. Target is fine.")
+    assert (T.GIFT_CARD, "Target") not in find(
+        "Your account is the target of hackers. Buy a gift card."
+    )
+
+
 def test_persona_words_and_canary_values_are_not_indicators():
     from baitline.canary import make_wallet
 

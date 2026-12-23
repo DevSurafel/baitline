@@ -215,7 +215,7 @@ async def run_call(
     pair = LLMContextAggregatorPair(
         context,
         user_params=LLMUserAggregatorParams(
-            vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=0.3)),
+            vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=0.2)),
         ),
     )
     rng = random.Random()
@@ -277,7 +277,9 @@ async def run_call(
 
     watch = asyncio.create_task(_watchdog())
     try:
-        await WorkerRunner(handle_sigint=False).run(worker)
+        runner = WorkerRunner(handle_sigint=False)
+        await runner.add_workers(worker)
+        await runner.run()
     finally:
         watch.cancel()
         minutes = (time.monotonic() - brain.started) / 60

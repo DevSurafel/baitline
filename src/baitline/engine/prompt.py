@@ -44,7 +44,7 @@ def system_prompt(p: Persona) -> str:
         f"Facts: {facts}.\n"
         f"Quirks: {'; '.join(p.quirks)}.\n"
         f"You know nothing about: {'; '.join(p.knowledge_limits)}.\n"
-        f"Language: {p.language}. Speak plainly, like someone talking, in one to three short sentences.\n"
+        f"Language: {p.language}. Speak plainly, like someone talking, in one or two short sentences, at most 35 words.\n"
         "Rules:\n"
         "- Be kind, rambling and confused. Never insult, threaten, accuse or mock anyone.\n"
         "- Never state a phone number, card, code, address, e-mail, link or amount of money, unless a "
@@ -57,19 +57,26 @@ def system_prompt(p: Persona) -> str:
     )
 
 
-def turn_instruction(d: Decision, memory: Memory, wallet: Wallet, rejected: list[str]) -> str:
+def turn_instruction(
+    p: Persona, d: Decision, memory: Memory, wallet: Wallet, rejected: list[str]
+) -> str:
     parts = [
-        f"[Direction] Goal: {d.goal}",
-        f'Tactic "{d.tactic}": {TACTIC_HELP[d.tactic]}.',
+        f"[Stage direction for {p.name.split()[0]}] Goal: {d.goal}",
+        f'You must use the tactic "{d.tactic}": {TACTIC_HELP[d.tactic]}.',
     ]
     if d.share_kind:
         parts.append(
             f"DETAIL ({SPOKEN.get(d.share_kind, 'your full name')}): {wallet.values[d.share_kind]}"
         )
+    else:
+        # Vetted lines show small models what the tactic sounds like.
+        shown = [ln for ln in p.lines_for(d.tactic) if ln not in memory.used_lines][:2]
+        if shown:
+            parts.append("Lines in the right spirit (write a new one): " + " / ".join(shown))
     said = {k.replace("name:", ""): v for k, v in memory.facts.items()}
     parts.append(f"Already established about you, never contradict: {said}.")
     if memory.used_lines:
-        parts.append(f"Do not repeat: {memory.used_lines[-1][:120]!r}.")
+        parts.append(f"You already said, so do not repeat: {memory.used_lines[-1][:120]!r}.")
     if rejected:
         parts.append(
             f"Your last attempt broke these rules: {', '.join(rejected)}. Try differently."
@@ -98,7 +105,9 @@ def build_messages(
     rejected: list[str],
 ) -> list[dict[str, str]]:
     msgs = [{"role": "system", "content": system_prompt(p)}]
-    for role, text in history[-16:]:
-        msgs.append({"role": "user" if role == "scammer" else "assistant", "content": text[:1500]})
-    msgs.append({"role": "system", "content": turn_instruction(d, memory, wallet, rejected)})
+    past, last = history[-16:-1], history[-1][1][:1500]
+    for role, text in past:
+        msgs.append({"role": "assistant" if role == "persona" else "user", "content": text[:1500]})
+    direction = turn_instruction(p, d, memory, wallet, rejected)
+    msgs.append({"role": "user", "content": f"The caller says: {last!r}\n\n{direction}"})
     return msgs

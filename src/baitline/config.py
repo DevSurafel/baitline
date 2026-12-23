@@ -68,6 +68,7 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr = SecretStr("not-needed")
     llm_model: str = ""
     llm_timeout_s: float = 30.0
+    voice_reply_timeout_s: float = Field(6.0, gt=0)
     llm_json_schema: bool = True
     llm_extraction: bool = False
     # Prices are yours to fill in from your provider's price page. 0 means "not tracked".

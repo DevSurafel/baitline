@@ -34,6 +34,7 @@ from baitline.persona import Persona, load_personas
 from baitline.policy import may_stay_in_character
 from baitline.safety.gate import check_reply
 from baitline.safety.outbound import KillSwitch, OutboundBlocked, OutboundGuard, SendPermit
+from baitline.safety.stategoal import check_repetition
 from baitline.safety.victim import check_victim
 
 log = logging.getLogger("baitline.engine")
@@ -77,6 +78,7 @@ class _Plan:
     scammer_texts: list[str]
     in_character: bool
     must_disclose: bool
+    voice: bool = False
     fixed: str | None = None
     end_reason: str | None = None
 
@@ -291,6 +293,7 @@ class Engine:
             scammer_texts=[t for _, r, t in lines if r == Role.SCAMMER],
             in_character=conv.in_character,
             must_disclose=not conv.in_character and not conv.disclosed,
+            voice=conv.channel == Channel.VOICE,
             fixed=fixed,
             end_reason=end_reason,
         )
@@ -309,6 +312,44 @@ class Engine:
         )
         return result.flat()
 
+    async def _ask_model(self, plan: _Plan, meta: dict[str, Any]) -> tuple[str, str] | None:
+        assert self.llm is not None
+        d = plan.decision
+        rejected: list[str] = []
+        for _ in range(MAX_ATTEMPTS):
+            try:
+                c = await self.llm.complete(
+                    build_messages(
+                        plan.persona, plan.history, d, plan.memory, plan.wallet, rejected
+                    ),
+                    schema=reply_schema(d),
+                )
+            except LLMError as e:
+                log.error("model call failed: %s", e)
+                meta["rejected"].append({"text": "", "problems": ["llm_error"]})
+                return None
+            meta["tokens"][0] += c.input_tokens
+            meta["tokens"][1] += c.output_tokens
+            data = parse_json(c.text) or {}
+            text = " ".join(str(data.get("reply") or "").split())
+            tactic = str(data.get("tactic") or "")
+            self.gate_stats["model_replies"] += 1
+            if text:
+                rejected = self._gate(plan, text, tactic)
+                last = plan.scammer_texts[-1] if plan.scammer_texts else ""
+                rejected += [
+                    f"state_goal:{p}" for p in check_repetition(text, last, plan.memory.used_lines)
+                ]
+            else:
+                rejected = ["empty_or_invalid_json"]
+            if not rejected:
+                return text, tactic
+            self.gate_stats["model_rejected"] += 1
+            for p in rejected:
+                self.gate_stats[p] += 1
+            meta["rejected"].append({"text": text, "problems": rejected})
+        return None
+
     async def _compose(self, plan: _Plan) -> tuple[str, str, dict[str, Any]]:
         """Return a reply that has passed the gate. Fixed lines are constants we wrote ourselves."""
         meta: dict[str, Any] = {"source": "fixed", "rejected": [], "tokens": [0, 0]}
@@ -316,33 +357,18 @@ class Engine:
             return plan.fixed, "fixed", meta
         d = plan.decision
         if self.llm is not None:
-            rejected: list[str] = []
-            for _ in range(MAX_ATTEMPTS):
-                try:
-                    c = await self.llm.complete(
-                        build_messages(
-                            plan.persona, plan.history, d, plan.memory, plan.wallet, rejected
-                        ),
-                        schema=reply_schema(d),
-                    )
-                except LLMError as e:
-                    log.error("model call failed: %s", e)
-                    meta["rejected"].append({"text": "", "problems": ["llm_error"]})
-                    break
-                meta["tokens"][0] += c.input_tokens
-                meta["tokens"][1] += c.output_tokens
-                data = parse_json(c.text) or {}
-                text = " ".join(str(data.get("reply") or "").split())
-                tactic = str(data.get("tactic") or "")
-                self.gate_stats["model_replies"] += 1
-                rejected = self._gate(plan, text, tactic) if text else ["empty_or_invalid_json"]
-                if not rejected:
-                    meta["source"] = "model"
-                    return text, tactic, meta
-                self.gate_stats["model_rejected"] += 1
-                for p in rejected:
-                    self.gate_stats[p] += 1
-                meta["rejected"].append({"text": text, "problems": rejected})
+            # On a phone call, a vetted line in time beats a clever line too late.
+            limit = self.settings.voice_reply_timeout_s if plan.voice else None
+            try:
+                async with asyncio.timeout(limit):
+                    got = await self._ask_model(plan, meta)
+            except TimeoutError:
+                got = None
+                meta["rejected"].append({"text": "", "problems": ["too_slow"]})
+                self.gate_stats["too_slow"] += 1
+            if got:
+                meta["source"] = "model"
+                return got[0], got[1], meta
         meta["source"] = "scripted" if self.llm is None else "fallback"
         return self._scripted(plan), d.tactic, meta
 

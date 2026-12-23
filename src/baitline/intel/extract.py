@@ -42,6 +42,11 @@ FROM_ORG = re.compile(
     r"\b(?:calling|here|speaking|contacting you|messaging you|writing)?\s*(?:from|with|on behalf of) "
     r"(?:the )?((?:[A-Z][\w&'-]+ ?){1,5})"
 )
+RETAILERS = {
+    "Apple": "Apple", "iTunes": "Apple", "Google Play": "Google Play", "Amazon": "Amazon", "Steam": "Steam",
+    "Target": "Target", "Walmart": "Walmart", "Razer": "Razer Gold", "Vanilla": "Vanilla", "eBay": "eBay",
+}  # fmt: skip
+RETAILER = re.compile(r"\b(" + "|".join(RETAILERS) + r")\b")  # case-sensitive on purpose
 NOT_NAME = {
     "Calling", "Not", "Your", "The", "From", "Very", "Sorry", "Here", "Just", "Going", "Regarding",
     "About", "Trying", "Sending", "Asking", "Urgent", "Important", "Customer", "Technical", "Officer",
@@ -195,6 +200,10 @@ def extract_rules(
                 if hit_ := pattern.search(raw):
                     extra = {"kind": "remote_access"} if t is IndicatorType.APP else {}
                     add(t, name, 0.8, hit_[0], details=extra)
+        if re.search(r"\b(?:gift ?cards?|vouchers?|scratch)\b", raw, re.I):
+            # "Buy gift cards. Target or Steam, both are fine."
+            for m in RETAILER.finditer(raw):
+                add(IndicatorType.GIFT_CARD, RETAILERS[m[1]], 0.6, m[1])
         for m in NAME.finditer(raw.replace("\u2019", "'")):
             if m[1].split()[0] not in NOT_NAME and not _brand(m[1]):
                 add(IndicatorType.NAME, m[1], 0.5, m[1])
