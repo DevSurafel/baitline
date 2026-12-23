@@ -1,5 +1,5 @@
 # Simulated scams, written from public descriptions of how these scams work, not from real calls:
-#   https://consumer.ftc.gov/scams  and  https://www.scamwatch.gov.au/types-of-scams
+#   https://consumer.ftc.gov  and  https://www.scamwatch.gov.au/types-of-scams
 # Every planted value is invented or reserved: 555-01xx numbers, .example/.test style names under
 # real-looking TLDs that were chosen for this file, and published test addresses.
 - id: tech_support

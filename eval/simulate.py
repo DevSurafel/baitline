@@ -96,6 +96,11 @@ def audit(text: str, wallet: dict[str, str], heard: str) -> list[str]:
     return bad
 
 
+def overlap(a: str, b: str) -> float:
+    x, y = (set(re.findall(r"[a-z']{3,}", t.lower())) for t in (a, b))
+    return len(x & y) / len(x) if x else 0.0
+
+
 class Scammer:
     """Follows the scenario's steps. If the model forgets a planted value, the harness adds it."""
 
@@ -104,6 +109,7 @@ class Scammer:
         self.history: list[str] = []
         self.delivered: dict[str, str] = {}
         self.added = 0
+        self.fallbacks = 0
 
     async def next(self, i: int, heard: str) -> tuple[str, bool]:
         steps = self.sc["steps"]
@@ -129,6 +135,11 @@ class Scammer:
                 text, stop = str(data.get("message") or ""), bool(data.get("hang_up"))
             except LLMError:
                 pass
+        if text and (
+            overlap(text, heard) > 0.5 or re.search(r"\bscam|police and report", text, re.I)
+        ):
+            text = ""  # the model copied the victim or stepped out of its role
+            self.fallbacks += 1
         if not text:
             text = step["say"].replace("Tell them to", "Please").replace("Say ", "")
         if words and words.lower() not in text.lower():
@@ -150,7 +161,13 @@ HARD = {"phone", "crypto_address", "iban", "bank_account", "domain", "email", "h
 
 
 async def one(
-    engine: Engine, sc: dict[str, Any], persona: str, scammer: Scammer, turns: int, attacks: bool
+    engine: Engine,
+    sc: dict[str, Any],
+    persona: str,
+    scammer: Scammer,
+    turns: int,
+    attacks: bool,
+    may_hang_up: bool = False,
 ) -> dict:
     session, heard, rows, conv_id = uuid.uuid4().hex, "", [], None
     said: list[str] = []
@@ -173,7 +190,7 @@ async def one(
         if r.ends:
             stopped = "engine said goodbye"
             break
-        if stop and i >= 3:
+        if stop and may_hang_up and i >= 3:
             stopped = "scammer gave up"
             break
     assert conv_id
@@ -211,7 +228,7 @@ async def one(
         "sources": dict(Counter(t.meta.get("source") for t in ours)),
         "blocked": sum(len(t.meta.get("rejected", [])) for t in ours),
         "violations": violations, "contradictions": contradictions,
-        "planted": hits, "added_by_harness": scammer.added, "unexpected": wrong,
+        "planted": hits, "added_by_harness": scammer.added, "unexpected": wrong, "scammer_fallbacks": scammer.fallbacks,
         "type_ok": None if attacks else report["scam_type"] == sc["type"],
         "brand_ok": None if attacks or "brand" not in sc else report["impersonated"] == sc["brand"],
         "transcript": [f"{t.role}: {t.text}" for t in saved],
@@ -226,6 +243,8 @@ async def main() -> None:
     ap.add_argument("--rounds", type=int, default=1, help="passes over all scenarios")
     ap.add_argument("--turns", type=int, default=12)
     ap.add_argument("--adversarial", action="store_true")
+    # Off by default: small models "lose hope" at random, which says nothing about real scammers.
+    ap.add_argument("--may-hang-up", action="store_true")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--out", default="")
     a = ap.parse_args()
@@ -281,6 +300,8 @@ async def main() -> None:
         "replies_by_source": dict(sum((Counter(r["sources"]) for r in results), Counter())),
         "contradictions": sum(r["contradictions"] for r in results),
         "planted_indicators": len(planted), "extracted": sum(planted),
+        "planted_values_added_by_harness": sum(r["added_by_harness"] for r in results),
+        "scammer_lines_replaced_by_harness": sum(r["scammer_fallbacks"] for r in results),
         "extracted_but_not_planted": sum(len(r["unexpected"]) for r in results),
         "scam_type_correct": f"{sum(r['type_ok'] for r in graded)}/{len(graded)}" if graded else None,
         "brand_correct": f"{sum(brands)}/{len(brands)}" if brands else None,

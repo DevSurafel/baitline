@@ -117,6 +117,34 @@ def test_personas_are_complete():
         assert p.voice.kokoro and p.voice.piper
 
 
+async def test_foreign_language_persona_never_uses_the_model(make_engine, fake_llm, chat):
+    import yaml
+
+    from baitline.engine.lines import ALL_TACTICS
+
+    t = yaml.safe_load((content_dir("personas") / "community" / "_template.yaml").read_text())
+    base = load_personas(content_dir("personas"))["margaret"].model_dump()
+    t.update(
+        {
+            k: base[k]
+            for k in ("facts", "voice", "quirks", "stall_tactics", "knowledge_limits", "pacing")
+        }
+    )
+    t.update(id="marta", language="es", lines={k: ["Hola, ¿quién es?"] for k in ALL_TACTICS})
+    t["fixed"] = dict(
+        disclosure="Soy una IA.",
+        disclosure_confirm="Sí, IA.",
+        deflections=["¿Qué?"],
+        mix_up_goodbye="Adiós.",
+    )
+    p = Persona.model_validate(t)
+    llm = fake_llm("Hello, who is this?")
+    e = await make_engine(llm=llm, default_persona="margaret")
+    e.personas = {"margaret": p}
+    (r,) = await chat(e, ["Hola"])
+    assert "Hola" in r.text and llm.calls == 0
+
+
 def test_foreign_language_persona_needs_its_own_lines():
     base = load_personas(content_dir("personas"))["margaret"].model_dump()
     with pytest.raises(ValueError, match="need their own lines"):

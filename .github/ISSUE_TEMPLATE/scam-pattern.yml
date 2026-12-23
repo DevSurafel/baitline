@@ -1,0 +1,6 @@
+name: Suggest a scam pattern
+description: A scam type or script step that Baitline does not recognise
+labels: [taxonomy]
+body:
+  - { type: textarea, id: pattern, attributes: { label: How does the scam go?, description: "Describe the steps in your own words. No real names, numbers or accounts." }, validations: { required: true } }
+  - { type: input, id: source, attributes: { label: Public source, placeholder: "Link to a consumer-protection page or news article" } }

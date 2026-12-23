@@ -17,12 +17,6 @@ from baitline.canary import Wallet, make_wallet
 from baitline.config import Settings
 from baitline.costs import add_cost, spent_today
 from baitline.db import AuditLog, CanaryToken, Conversation, Database, Turn
-from baitline.engine.lines import (
-    DEFLECTIONS,
-    DISCLOSURE,
-    DISCLOSURE_CONFIRM,
-    MIX_UP_GOODBYE,
-)
 from baitline.engine.memory import Memory
 from baitline.engine.prompt import build_messages, reply_schema
 from baitline.engine.state_machine import Decision, Progress, State, advance, detect_signals
@@ -258,7 +252,7 @@ class Engine:
         if victim:
             conv.flagged = True
             conv.flag_reason = f"{victim[0]}: {victim[1]}"[:200]
-            fixed, end_reason = MIX_UP_GOODBYE, "possible_real_person"
+            fixed, end_reason = persona.fixed.mix_up_goodbye, "possible_real_person"
 
         rng = random.Random(f"{conv.seed}:{len(turns)}")
         decision = advance(
@@ -271,7 +265,11 @@ class Engine:
         if decision.ends and end_reason is None:
             end_reason = "finished"
         if fixed is None and "bot_question" in signals:
-            fixed = rng.choice(DEFLECTIONS) if conv.in_character else DISCLOSURE_CONFIRM
+            fixed = (
+                rng.choice(persona.fixed.deflections)
+                if conv.in_character
+                else persona.fixed.disclosure_confirm
+            )
 
         conv.state = decision.state
         conv.memory = {"progress": progress.to_dict(), "memory": memory.to_dict()}
@@ -356,7 +354,7 @@ class Engine:
         if plan.fixed is not None:
             return plan.fixed, "fixed", meta
         d = plan.decision
-        if self.llm is not None:
+        if self.llm is not None and not plan.persona.scripted_only:
             # On a phone call, a vetted line in time beats a clever line too late.
             limit = self.settings.voice_reply_timeout_s if plan.voice else None
             try:
@@ -369,7 +367,9 @@ class Engine:
             if got:
                 meta["source"] = "model"
                 return got[0], got[1], meta
-        meta["source"] = "scripted" if self.llm is None else "fallback"
+        meta["source"] = (
+            "scripted" if self.llm is None or plan.persona.scripted_only else "fallback"
+        )
         return self._scripted(plan), d.tactic, meta
 
     def _scripted(self, plan: _Plan) -> str:
@@ -395,7 +395,9 @@ class Engine:
         if conv is None or conv.status != Status.ACTIVE:
             return None  # an operator ended it while we were thinking
         if plan.must_disclose:
-            text = DISCLOSURE if plan.fixed == DISCLOSURE_CONFIRM else f"{DISCLOSURE} {text}"
+            told = plan.persona.fixed
+            confirm = plan.fixed == told.disclosure_confirm
+            text = told.disclosure if confirm else f"{told.disclosure} {text}"
             conv.disclosed = True
         try:
             permit = await OutboundGuard.permit(s, conv, text)

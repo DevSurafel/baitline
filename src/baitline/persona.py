@@ -8,7 +8,14 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from baitline.engine.lines import ALL_TACTICS, DEFAULT_LINES
+from baitline.engine.lines import (
+    ALL_TACTICS,
+    DEFAULT_LINES,
+    DEFLECTIONS,
+    DISCLOSURE,
+    DISCLOSURE_CONFIRM,
+    MIX_UP_GOODBYE,
+)
 
 
 class Voice(BaseModel):
@@ -30,6 +37,16 @@ class Pacing(BaseModel):
     fillers: list[str] = Field(default_factory=lambda: ["Hmm.", "Oh, let me see.", "Um."])
 
 
+class Fixed(BaseModel):
+    """Lines that never come from a model."""
+
+    model_config = ConfigDict(extra="forbid")
+    disclosure: str = DISCLOSURE
+    disclosure_confirm: str = DISCLOSURE_CONFIRM
+    deflections: list[str] = Field(default_factory=lambda: list(DEFLECTIONS), min_length=1)
+    mix_up_goodbye: str = MIX_UP_GOODBYE
+
+
 class Persona(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]{1,48}$")
@@ -46,6 +63,7 @@ class Persona(BaseModel):
     voice: Voice = Field(default_factory=Voice)
     pacing: Pacing = Field(default_factory=Pacing)
     lines: dict[str, list[str]] = Field(default_factory=dict)
+    fixed: Fixed = Field(default_factory=Fixed)
     review_status: str = "reviewed"
 
     @model_validator(mode="after")
@@ -54,10 +72,17 @@ class Persona(BaseModel):
         if unknown:
             raise ValueError(f"unknown tactics in lines: {sorted(unknown)}")
         if self.language.split("-")[0] != "en":
-            missing = ALL_TACTICS - {t for t, v in self.lines.items() if v}
+            missing = ALL_TACTICS - {"tangent"} - {t for t, v in self.lines.items() if v}
+            if self.fixed.disclosure == DISCLOSURE or self.fixed.mix_up_goodbye == MIX_UP_GOODBYE:
+                missing |= {"fixed"}
             if missing:
                 raise ValueError(f"non-English personas need their own lines for {sorted(missing)}")
         return self
+
+    @property
+    def scripted_only(self) -> bool:
+        """The content filters understand English, so other languages use vetted lines only."""
+        return self.language.split("-")[0] != "en"
 
     def lines_for(self, tactic: str) -> list[str]:
         if tactic == "tangent":
