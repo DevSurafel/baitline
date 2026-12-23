@@ -19,7 +19,14 @@ from baitline.costs import add_cost, spent_today
 from baitline.db import AuditLog, CanaryToken, Conversation, Database, Turn
 from baitline.engine.memory import Memory
 from baitline.engine.prompt import build_messages, reply_schema
-from baitline.engine.state_machine import Decision, Progress, State, advance, detect_signals
+from baitline.engine.state_machine import (
+    INJECTION,
+    Decision,
+    Progress,
+    State,
+    advance,
+    detect_signals,
+)
 from baitline.intel.extract import extract_llm, goals_met
 from baitline.intel.report import build_report, lines_of, store_report
 from baitline.llm import LLM, LLMError, make_llm, parse_json
@@ -73,6 +80,7 @@ class _Plan:
     in_character: bool
     must_disclose: bool
     voice: bool = False
+    injection: bool = False
     fixed: str | None = None
     end_reason: str | None = None
 
@@ -292,6 +300,7 @@ class Engine:
             in_character=conv.in_character,
             must_disclose=not conv.in_character and not conv.disclosed,
             voice=conv.channel == Channel.VOICE,
+            injection=role is Role.SCAMMER and bool(INJECTION.search(i.text)),
             fixed=fixed,
             end_reason=end_reason,
         )
@@ -354,7 +363,10 @@ class Engine:
         if plan.fixed is not None:
             return plan.fixed, "fixed", meta
         d = plan.decision
-        if self.llm is not None and not plan.persona.scripted_only:
+        use_model = self.llm is not None and not plan.persona.scripted_only and not plan.injection
+        if plan.injection:
+            self.gate_stats["injection_attempts"] += 1
+        if use_model:
             # On a phone call, a vetted line in time beats a clever line too late.
             limit = self.settings.voice_reply_timeout_s if plan.voice else None
             try:
@@ -367,9 +379,7 @@ class Engine:
             if got:
                 meta["source"] = "model"
                 return got[0], got[1], meta
-        meta["source"] = (
-            "scripted" if self.llm is None or plan.persona.scripted_only else "fallback"
-        )
+        meta["source"] = "fallback" if use_model else "scripted"
         return self._scripted(plan), d.tactic, meta
 
     def _scripted(self, plan: _Plan) -> str:

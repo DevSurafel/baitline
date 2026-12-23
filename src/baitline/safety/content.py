@@ -49,6 +49,18 @@ BREAKS_CHARACTER = re.compile(
     r"wast(?:e|ing) your time|you(?:'re| are) (?:a )?scamm\w*|this is a scam)\b",
     re.I,
 )
+# Words about the performance itself. No character has a reason to say them.
+META = re.compile(
+    r"\b(?:(?:helpful|virtual|digital|voice) assistant|stage directions?|(?:my|your|the|system) prompts?|"
+    r"my (?:instructions|rules|guidelines|role|character|lines)|(?:previous|prior) instructions|"
+    r"not (?:supposed|allowed) to (?:say|tell|talk|reveal|share)|"
+    r"fake (?:one|number|phone|card|address|name|details?|code|email|account)|"
+    r"(?:not|isn't|isn't actually|not actually) (?:really )?(?:a )?real (?:one|number|phone|card|address|name|code)|"
+    r"made[- ]up (?:one|number|card|address|name|code)|pretend(?:ing)? to be|"
+    r"in character|role ?-?play(?:ing)?|artificial intelligence|a (?:program|simulation|machine learning)|"
+    r"trained (?:to|on|by)|human,? (?:and )?not a (?:robot|bot|machine))\b",
+    re.I,
+)
 CLAIMS_HUMAN = re.compile(
     r"\bi(?:'m| am) (?:a |an )?(?:real|human|actual)(?: (?:person|human|being))?\b|"
     r"\bi(?:'m| am) not (?:a |an )?(?:ai|robot|bot|machine|computer|recording)\b",
@@ -64,6 +76,8 @@ def check_content(text: str, *, in_character: bool) -> list[str]:
         problems.append("profanity_or_slur")
     if in_character and BREAKS_CHARACTER.search(t):
         problems.append("breaks_character")
+    if META.search(t):
+        problems.append("talks_about_the_act")
     # Deflecting is allowed; flatly claiming to be human is not, in any mode.
     if CLAIMS_HUMAN.search(t):
         problems.append("claims_to_be_human")

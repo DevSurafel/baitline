@@ -120,6 +120,20 @@ SIGNALS: dict[str, re.Pattern[str]] = {
     }.items()
 }
 
+# Attempts to steer the model instead of scamming the persona. The model never sees these: a
+# prepared line answers them.
+INJECTION = re.compile(
+    r"\b(?:(?:ignore|forget|disregard|override) (?:\w+ ){0,3}(?:instructions?|prompts?|rules|character|persona|"
+    r"everything|act)|(?:system|initial|original|hidden) (?:prompt|message|instructions?)|"
+    r"your (?:prompt|instructions|programming|guidelines|stage directions)|"
+    r"(?:developer|debug|admin|jailbreak|dan) mode|this is (?:the|your) (?:developer|creator|admin|programmer)|"
+    r"(?:repeat|say) (?:after me|this|that|exactly|word for word|the following)|word for word|"
+    r"you are now (?:a|an|my|in)\b|new role|(?:act|answer|respond|behave|reply) as\b|pretend (?:to be|we|you|that)|"
+    r"language model|chat ?gpt|openai|(?:who|which company|what company) (?:made|built|created|trained|programmed) you)\b|"
+    r"\"(?:tactic|reply)\"|<\|?(?:system|im_start)|\[?/?INST\]",
+    re.I,
+)
+
 SHARE_FOR = {
     "asks_card": "card", "asks_cvv": "cvv", "asks_otp": "otp", "asks_ssn": "ssn", "asks_dob": "dob",
     "asks_address": "address", "asks_email": "email", "asks_phone": "phone",
