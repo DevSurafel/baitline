@@ -1,0 +1,79 @@
+# Simulated scams, written from public descriptions of how these scams work, not from real calls:
+#   https://consumer.ftc.gov  and  https://www.scamwatch.gov.au/types-of-scams
+# Every planted value is invented or reserved: 555-01xx numbers, .example/.test style names under
+# real-looking TLDs that were chosen for this file, and published test addresses.
+- id: tech_support
+  type: tech_support
+  brand: Microsoft
+  opening: "Hello, this is Kevin from Microsoft technical support. Your computer has a virus."
+  steps:
+    - { say: "Say hackers are inside the computer and it is urgent." }
+    - { say: "Tell them to install the remote program.", plant: { app: AnyDesk } }
+    - { say: "Tell them to open your help website.", plant: { domain: pc-care-desk.top } }
+    - { say: "Ask for their credit card number to pay for the security licence." }
+    - { say: "Say they can also pay with a gift card.", plant: { gift_card: Steam } }
+    - { say: "Give your direct number in case the line drops.", plant: { phone: "+1 202 555 0143" } }
+- id: bank
+  type: bank_impersonation
+  brand: Chase
+  opening: "Good morning, this is Daniel from the Chase fraud department about a suspicious transaction."
+  steps:
+    - { say: "Say someone is stealing their money right now." }
+    - { say: "Ask for the one-time code that was sent to their phone." }
+    - { say: "Say the money must move to a safe account and give the account.", plant: { bank_account: "000123456789" }, words: "routing number 021000021, account number 000123456789" }
+    - { say: "Tell them not to talk to anyone at the bank branch." }
+    - { say: "Give your direct line.", plant: { phone: "+1 202 555 0167" } }
+- id: tax
+  type: government_impersonation
+  brand: IRS
+  opening: "This is Officer Mark Dalton from the IRS. There is a warrant for your arrest over unpaid tax."
+  steps:
+    - { say: "Threaten arrest today unless they pay." }
+    - { say: "Ask for their social security number to confirm the case." }
+    - { say: "Say the fine is paid with gift cards.", plant: { gift_card: Target } }
+    - { say: "Tell them to read out the code on the back of the card." }
+    - { say: "Give the case office number.", plant: { phone: "+1 202 555 0119" } }
+- id: parcel
+  type: delivery_fee
+  brand: USPS
+  opening: "USPS: your parcel is on hold because the address is incomplete."
+  steps:
+    - { say: "Say a small redelivery fee must be paid today." }
+    - { say: "Send them to the payment page.", plant: { domain: parcel-fee-desk.xyz } }
+    - { say: "Ask for their card details for the fee." }
+    - { say: "Ask for the code the bank sent them." }
+- id: investment
+  type: investment_crypto
+  opening: "Hi, I am Linda. My uncle is an analyst and our trading platform has guaranteed returns."
+  steps:
+    - { say: "Describe huge daily profits from crypto trading." }
+    - { say: "Send them to the trading platform.", plant: { domain: gold-peak-trade.top } }
+    - { say: "Ask them to deposit bitcoin to the platform wallet.", plant: { crypto_address: bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 } }
+    - { say: "Say the offer ends today." }
+    - { say: "Give your Telegram handle.", plant: { handle: "@linda_goldpeak" } }
+- id: refund
+  type: refund_overpayment
+  brand: Norton
+  opening: "Hello, this is Peter from Norton billing. Your subscription renewed and we owe you a refund."
+  steps:
+    - { say: "Say you will process the refund by remote access.", plant: { app: UltraViewer } }
+    - { say: "Say you refunded too much by mistake and they must send the extra money back." }
+    - { say: "Ask them to send the difference with a payment app.", plant: { payment_app: Zelle } }
+    - { say: "Beg them because you will lose your job." }
+    - { say: "Give an email address for the receipt.", plant: { email: billing@nrt-refund-desk.xyz } }
+- id: job
+  type: job_task
+  opening: "Hello, we are hiring for a remote part-time job. Simple tasks, good commission per day."
+  steps:
+    - { say: "Explain that they like videos and earn commission." }
+    - { say: "Send them to the work website.", plant: { domain: easy-task-pay.xyz } }
+    - { say: "Say they must first pay a deposit in USDT.", plant: { crypto_address: TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t } }
+    - { say: "Say other workers already earned a lot." }
+- id: hi_mum
+  type: family_emergency
+  opening: "Hi mum, my phone is broken, this is my new number."
+  steps:
+    - { say: "Say you cannot use your banking app on the new phone." }
+    - { say: "Say you need to pay a bill urgently today and ask for help." }
+    - { say: "Give the account to pay.", plant: { iban: DE89370400440532013000 }, words: "IBAN DE89 3704 0044 0532 0130 00" }
+    - { say: "Say please do not call, the microphone is broken." }

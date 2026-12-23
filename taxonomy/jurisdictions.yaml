@@ -1,0 +1,26 @@
+# A cautious starting point, NOT legal advice. Anything not listed is "unknown",
+# which Baitline treats like all-party consent.
+# consent: one_party | all_party | unknown   (recording a call you take part in)
+# ai_disclosure: required | check            (rules about telling people they talk to an AI)
+#
+# US state groupings differ between published surveys (Connecticut, Delaware, Michigan, Nevada and
+# Oregon are classified differently by different authors), so disputed states are "all_party" here.
+# Starting points: 18 U.S.C. 2511(2)(d) https://www.law.cornell.edu/uscode/text/18/2511
+#                  https://www.justia.com/50-state-surveys/recording-phone-calls-and-conversations/
+US-FEDERAL: { consent: one_party, ai_disclosure: check, note: "State law may be stricter and may apply because of where the caller is." }
+US-CA: { consent: all_party, ai_disclosure: check }
+US-CT: { consent: all_party, ai_disclosure: check, note: "Surveys disagree; treated as all-party." }
+US-DE: { consent: all_party, ai_disclosure: check, note: "Surveys disagree; treated as all-party." }
+US-FL: { consent: all_party, ai_disclosure: check }
+US-IL: { consent: all_party, ai_disclosure: check }
+US-MD: { consent: all_party, ai_disclosure: check }
+US-MA: { consent: all_party, ai_disclosure: check }
+US-MI: { consent: all_party, ai_disclosure: check, note: "Surveys disagree; treated as all-party." }
+US-MT: { consent: all_party, ai_disclosure: check }
+US-NV: { consent: all_party, ai_disclosure: check, note: "Surveys disagree; treated as all-party." }
+US-NH: { consent: all_party, ai_disclosure: check }
+US-OR: { consent: all_party, ai_disclosure: check, note: "Surveys disagree; treated as all-party." }
+US-PA: { consent: all_party, ai_disclosure: check }
+US-WA: { consent: all_party, ai_disclosure: check }
+# EU: AI Act (Regulation (EU) 2024/1689) Article 50(1) applies from 2 August 2026.
+EU: { consent: unknown, ai_disclosure: required, note: "Recording rules are national; AI disclosure follows Article 50 of the AI Act." }

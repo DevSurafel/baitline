@@ -1,0 +1,82 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "baitline"
+version = "0.1.0"
+description = "Open-source, self-hostable AI scambaiter: waste scammers' time, collect the evidence, protect real people."
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE", "LICENSE-CONTENT.md"]
+authors = [{ name = "Surafel Diriba" }]
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "python-multipart>=0.0.9",
+  "pydantic>=2.10",
+  "pydantic-settings>=2.4",
+  "sqlalchemy[asyncio]>=2.0.30",
+  "aiosqlite>=0.20",
+  "asyncpg>=0.29",
+  "httpx>=0.27",
+  "pyyaml>=6",
+  "typer>=0.12",
+  "phonenumbers>=8.13",
+  "tldextract>=5.1",
+  "pycryptodome>=3.20",
+  "cryptography>=42",
+  "better-profanity==0.7.0",
+  "stix2>=3.0.1",
+  "pillow>=11",
+]
+
+[project.optional-dependencies]
+voice = ["pipecat-ai[silero,whisper,kokoro,piper,websocket,deepgram,elevenlabs]>=1.19,<2"]
+embeddings = ["fastembed>=0.4"]
+dev = [
+  "pytest>=8",
+  "pytest-asyncio>=0.24",
+  "respx>=0.21",
+  "ruff>=0.6",
+  "mypy>=1.11",
+  "types-PyYAML",
+  "twilio>=9",
+]
+
+[project.scripts]
+baitline = "baitline.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/baitline"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"personas" = "baitline/_personas"
+"taxonomy" = "baitline/_taxonomy"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = ["safety: must pass before any merge", "voice: needs the voice extra"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["dashboard"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC", "S"]
+ignore = ["B008", "S101", "S311", "E501", "ASYNC109", "ASYNC240"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "B", "ASYNC110"]
+"eval/*" = ["S", "ASYNC"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+files = ["src/baitline"]
+check_untyped_defs = true
+plugins = ["pydantic.mypy"]

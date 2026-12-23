@@ -1,0 +1,7 @@
+name: Propose a persona
+description: Suggest a new persona or a new language
+labels: [persona]
+body:
+  - { type: input, id: lang, attributes: { label: Language, placeholder: "Amharic" }, validations: { required: true } }
+  - { type: textarea, id: idea, attributes: { label: Who are they and how do they waste time?, description: "Rambling and confusion, never cruelty. Fictional people only." }, validations: { required: true } }
+  - { type: checkboxes, id: native, attributes: { label: Language, options: [{ label: "I am a native speaker and can write the lines" }] } }

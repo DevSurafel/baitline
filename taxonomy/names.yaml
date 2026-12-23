@@ -1,0 +1,123 @@
+# Names used by the extractors (CC BY 4.0). A brand listed here is a victim of impersonation,
+# not a suspect.
+brands:
+  Microsoft: [microsoft, windows support, windows technical]
+  Apple: [apple support, apple]
+  Amazon: [amazon]
+  PayPal: [paypal]
+  Google: [google]
+  Meta: [facebook, instagram, whatsapp support]
+  Netflix: [netflix]
+  Norton: [norton]
+  McAfee: [mcafee]
+  Geek Squad: [geek squad, best buy]
+  IRS: [irs, internal revenue service]
+  HMRC: [hmrc, revenue and customs]
+  Social Security Administration: [social security administration]
+  Medicare: [medicare]
+  USPS: [usps, us postal service, postal service]
+  Royal Mail: [royal mail]
+  DHL: [dhl]
+  FedEx: [fedex]
+  UPS: [ups]
+  Evri: [evri]
+  Chase: [chase bank, chase]
+  Bank of America: [bank of america]
+  Wells Fargo: [wells fargo]
+  Citibank: [citibank, citi bank]
+  Barclays: [barclays]
+  HSBC: [hsbc]
+  Lloyds Bank: [lloyds]
+  NatWest: [natwest]
+  Santander: [santander]
+  Commonwealth Bank: [commonwealth bank, commbank]
+  Coinbase: [coinbase]
+  Binance: [binance]
+  Visa: [visa security, visa fraud]
+remote_tools:
+  AnyDesk: [anydesk, any desk]
+  TeamViewer: [teamviewer, team viewer]
+  UltraViewer: [ultraviewer, ultra viewer]
+  Quick Assist: [quick assist]
+  ScreenConnect: [screenconnect, connectwise]
+  RustDesk: [rustdesk, rust desk]
+  Supremo: [supremo]
+  LogMeIn: [logmein, log me in rescue]
+  Zoho Assist: [zoho assist]
+gift_cards:
+  Apple: [apple gift card, apple card, itunes card, itunes gift card, itunes]
+  Google Play: [google play card, google play gift card, google play]
+  Amazon: [amazon gift card, amazon card]
+  Steam: [steam card, steam gift card, steam wallet]
+  Target: [target gift card, target card]
+  Walmart: [walmart gift card, walmart card]
+  Razer Gold: [razer gold, razer card]
+  Vanilla: [vanilla card, vanilla gift card]
+  eBay: [ebay gift card, ebay card]
+payment_apps:
+  Zelle: [zelle]
+  Cash App: [cash app, cashapp]
+  Venmo: [venmo]
+  PayPal: [paypal friends and family, paypal me, send it by paypal, pay with paypal]
+  Western Union: [western union]
+  MoneyGram: [moneygram, money gram]
+  Revolut: [revolut]
+  Wise: [transferwise]
+  Telebirr: [telebirr]
+  M-Pesa: [m-pesa, mpesa]
+  PayID: [payid, pay id]
+# Never treated as scam domains, however often a scammer mentions them.
+benign_domains:
+  - amazon.com
+  - amazon.co.uk
+  - anydesk.com
+  - apple.com
+  - bankofamerica.com
+  - barclays.co.uk
+  - bestbuy.com
+  - binance.com
+  - blockchain.com
+  - cash.app
+  - chase.com
+  - citi.com
+  - coinbase.com
+  - commbank.com.au
+  - dhl.com
+  - facebook.com
+  - fedex.com
+  - gmail.com
+  - google.com
+  - hotmail.com
+  - hsbc.co.uk
+  - hsbc.com
+  - instagram.com
+  - irs.gov
+  - kraken.com
+  - lloydsbank.com
+  - logmein.com
+  - microsoft.com
+  - natwest.com
+  - netflix.com
+  - norton.com
+  - outlook.com
+  - paypal.com
+  - proton.me
+  - revolut.com
+  - royalmail.com
+  - rustdesk.com
+  - santander.co.uk
+  - ssa.gov
+  - t.me
+  - teamviewer.com
+  - telegram.org
+  - ultraviewer.net
+  - ups.com
+  - usps.com
+  - wa.me
+  - wellsfargo.com
+  - westernunion.com
+  - whatsapp.com
+  - yahoo.com
+  - youtube.com
+  - zelle.com
+  - zellepay.com

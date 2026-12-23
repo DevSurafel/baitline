@@ -1,0 +1,64 @@
+# Community persona template (CC BY 4.0). Copy it to personas/community/<id>.yaml and fill it in.
+# Files that start with "_" are not loaded. Check yours with: baitline personas path/to/file.yaml
+#
+# In languages other than English, Baitline uses only the lines in this file, even when a language
+# model is configured, because the safety filters understand English only.
+#
+# Rules
+#   - Fictional people only. Never copy a real person, a caricature of a nationality or an accent joke.
+#   - Funny means rambling, confused and slow. Never cruel, never insulting.
+#   - No phone numbers, addresses, account numbers or links. Fake details come from the canary wallet.
+#   - Personas in a language other than English need their own lines for EVERY tactic below,
+#     and stay "needs native-speaker review" until a native speaker has approved them in the pull request.
+id: my-persona
+name: First Last
+age: 60
+language: xx            # BCP 47 code, for example es, fr, am
+accent: Describe the accent in a few words
+summary: One sentence for the persona gallery.
+backstory: Two or three sentences that start with "You are ...", in English or in the persona's language.
+facts:                  # at least three; used to catch contradictions
+  job: ""
+  cat: ""               # cat, dog, husband, wife, son, daughter, brother, sister... are checked by name
+  device: ""
+quirks: ["", ""]
+stall_tactics: ["", "", ""]     # rambles, in the persona's language
+knowledge_limits: [""]
+voice:                  # synthetic catalogue voices only, never a clone of a real person
+  kokoro: ""            # https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
+  piper: ""             # https://huggingface.co/rhasspy/piper-voices (check each voice's licence)
+pacing:
+  reply_delay_ms: [400, 1400]
+  filler_probability: 0.6
+  hold_seconds: [6, 15]
+  fillers: ["", ""]
+lines:                  # two or three each; {fake} is replaced by a canary value
+  greet_warmly: []
+  ask_who: []
+  ask_purpose: []
+  show_interest: []
+  mishear: []
+  ask_repeat: []
+  mix_up: []
+  hold_on: []
+  agree_slowly: []
+  offer_fake_detail: ["... {fake} ..."]
+  read_wrong_thing: []
+  device_updating: []
+  cant_find_code: []
+  wrong_button: []
+  slow_internet: []
+  ask_callback: []
+  ask_payment_destination: []
+  ask_website: []
+  ask_company: []
+  ask_name: []
+  ask_steps: []
+  ask_app: []
+  polite_goodbye: []
+fixed:                  # never written by a model; translate all of them
+  disclosure: ""        # "Hello. Just so you know, you're talking to an automated AI assistant."
+  disclosure_confirm: ""  # "Yes, as I said at the start, I'm an automated AI assistant. Do carry on."
+  deflections: [""]     # used when asked "are you a bot?" where staying in character is allowed
+  mix_up_goodbye: ""    # polite ending when this may be a real person, not a scammer
+review_status: needs native-speaker review

@@ -1,0 +1,4 @@
+{"stt": "faster-whisper base.en (int8, CPU)", "llm": "none (scripted lines)", "tts": "piper", "pacing": "off", "turns": 8, "median_s": 1.17, "min_s": 1.1, "max_s": 3.59, "machine": "x86_64, 2 CPU cores, no GPU"}
+{"stt": "faster-whisper base.en (int8, CPU)", "llm": "none (scripted lines)", "tts": "piper", "pacing": "default", "turns": 8, "median_s": 2.27, "min_s": 1.58, "max_s": 2.48, "machine": "x86_64, 2 CPU cores, no GPU"}
+{"stt": "faster-whisper base.en (int8, CPU)", "llm": "none (scripted lines)", "tts": "kokoro", "pacing": "off", "turns": 8, "median_s": 3.04, "min_s": 2.33, "max_s": 7.11, "machine": "x86_64, 2 CPU cores, no GPU"}
+{"stt": "faster-whisper base.en (int8, CPU)", "llm": "qwen2.5:1.5b", "tts": "piper", "pacing": "off", "turns": 8, "median_s": 5.7, "min_s": 4.27, "max_s": 10.12, "machine": "x86_64, 2 CPU cores, no GPU"}
