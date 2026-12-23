@@ -4,7 +4,15 @@ import pytest
 
 from baitline.config import content_dir
 from baitline.db import Conversation, Report
-from baitline.engine.state_machine import GOALS, SPECS, Progress, State, advance, detect_signals
+from baitline.engine.state_machine import (
+    GOALS,
+    REACTIONS,
+    SPECS,
+    Progress,
+    State,
+    advance,
+    detect_signals,
+)
 from baitline.models import ScamReport
 from baitline.persona import Persona, load_personas
 
@@ -152,3 +160,82 @@ def test_foreign_language_persona_needs_its_own_lines():
     base = load_personas(content_dir("personas"))["margaret"].model_dump()
     with pytest.raises(ValueError, match="need their own lines"):
         Persona.model_validate({**base, "id": "marta", "language": "es"})
+
+
+@pytest.mark.parametrize(
+    ("text", "tactic"),
+    [
+        ("Your computer has a virus.", "worry"),
+        ("Install AnyDesk from www.fix-pc-now.top", "follow_instruction"),
+        ("Pay with a Steam gift card", "puzzle_gift_card"),
+        ("Send it in bitcoin", "puzzle_crypto"),
+        ("Call me back on +1 212 555 0143", "note_number"),
+        ("How many times do I have to tell you?", "calm_them"),
+    ],
+)
+def test_reacts_to_what_was_just_said(text, tactic):
+    for state in set(State) - {State.EXIT}:
+        d = advance(
+            Progress(state=state),
+            detect_signals(text),
+            must_exit=False,
+            max_loops=6,
+            rng=random.Random(1),
+        )
+        assert d.tactic == tactic and tactic in d.allowed
+    # Not twice in a row, and never instead of a goodbye.
+    p = Progress(state=State.TECH, recent_tactics=[tactic])
+    d = advance(p, detect_signals(text), must_exit=False, max_loops=6, rng=random.Random(1))
+    assert d.tactic != tactic
+    d = advance(p, detect_signals(text), must_exit=True, max_loops=6, rng=random.Random(1))
+    assert d.tactic == "polite_goodbye"
+
+
+def test_never_asks_for_what_it_already_knows():
+    asks = {tactic: goal for goal, tactic in GOALS.items()}
+    for seed in range(200):
+        rng = random.Random(seed)
+        p = Progress(goals_met=rng.sample(list(GOALS), rng.randint(0, len(GOALS))))
+        for _ in range(40):
+            d = advance(p, set(), must_exit=False, max_loops=3, rng=rng)
+            assert asks.get(d.tactic) not in p.goals_met
+            if d.ends:
+                break
+
+
+async def test_the_live_telegram_chat_is_answered_sensibly(make_engine, chat):
+    """The first chat on a real channel, where she ignored the gift card and asked for a known name."""
+    e = await make_engine()
+    out = await chat(
+        e,
+        [
+            "/start",
+            "Hello, this is Kevin from Microsoft. Your computer has a virus.",
+            "Install AnyDesk from www.fix-pc-now.top",
+            "What is your credit card number?",
+            "Are you listening to me? How many times do I have to tell you?",
+            "Pay with a Steam gift card",
+            "Call me back on +1 212 555 0143",
+        ],
+    )
+    assert [r.tactic for r in out[1:]] == [
+        "worry",
+        "follow_instruction",
+        "offer_fake_detail",
+        "calm_them",
+        "puzzle_gift_card",
+        "note_number",
+    ]
+
+
+def test_reaction_lines_are_optional_in_other_languages():
+    base = load_personas(content_dir("personas"))["margaret"]
+    assert base.reactions == set(REACTIONS.values())
+    from baitline.engine.lines import ALL_TACTICS
+
+    old = {t: ["Hola."] for t in ALL_TACTICS - set(REACTIONS.values())}
+    fixed = {"disclosure": "Hola, soy una IA.", "mix_up_goodbye": "Adiós."}
+    p = Persona.model_validate(
+        {**base.model_dump(), "language": "es", "lines": old, "fixed": fixed}
+    )
+    assert p.reactions == set()

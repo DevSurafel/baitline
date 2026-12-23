@@ -33,6 +33,12 @@ TACTIC_HELP = {
     "ask_name": "ask for their name and how it is spelled",
     "ask_steps": "ask what all the steps are, from start to finish",
     "ask_app": "ask for the exact name of the app or program",
+    "calm_them": "apologise kindly for being slow and ask for the next step again",
+    "puzzle_gift_card": "be puzzled about the gift card, as if it were a present for someone",
+    "puzzle_crypto": "be puzzled about the digital coin, as if it were a real coin",
+    "note_number": "try to write their number down, fail, and ask for it again without repeating it",
+    "follow_instruction": "start doing what they just told you, clumsily, and ask one small question",
+    "worry": "sound worried about the problem and ask how they know",
     "polite_goodbye": "say a friendly goodbye because you have to go",
 }
 

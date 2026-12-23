@@ -269,6 +269,7 @@ class Engine:
             must_exit=end_reason is not None,
             max_loops=cfg.max_loops,
             rng=rng,
+            reactions=persona.reactions,
         )
         if decision.ends and end_reason is None:
             end_reason = "finished"

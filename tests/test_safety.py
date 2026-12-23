@@ -14,7 +14,7 @@ from baitline.db import Conversation, Turn
 from baitline.engine.conversation import Inbound
 from baitline.engine.lines import DEFLECTIONS, DISCLOSURE, DISCLOSURE_CONFIRM, MIX_UP_GOODBYE
 from baitline.engine.memory import Memory
-from baitline.engine.state_machine import SHARE_FOR, SPECS, Decision, State
+from baitline.engine.state_machine import REACTIONS, SHARE_FOR, SPECS, Decision, State
 from baitline.intel.validators import aba_ok, iban_ok, luhn_ok
 from baitline.models import Channel, Role
 from baitline.persona import load_personas
@@ -112,7 +112,7 @@ def test_forbidden_content_is_blocked(text):
 
 def test_kind_rambling_is_allowed():
     for p in load_personas(content_dir("personas")).values():
-        for tactic in {t for s in SPECS.values() for t in s.tactics}:
+        for tactic in {t for s in SPECS.values() for t in s.tactics} | set(REACTIONS.values()):
             for line in p.lines_for(tactic):
                 assert not check_content(line, in_character=True), (p.id, line)
         for line in p.pacing.fillers:
@@ -124,10 +124,11 @@ def test_every_vetted_line_passes_the_whole_gate():
     for p in load_personas(content_dir("personas")).values():
         memory = Memory.from_persona(p.name, p.age, p.facts)
         for state, spec in SPECS.items():
-            for tactic in spec.tactics:
+            reactions = () if state is State.EXIT else tuple(REACTIONS.values())
+            for tactic in (*spec.tactics, *reactions):
                 shares = list(SHARE_FOR.values()) if tactic == "offer_fake_detail" else [None]
                 for kind in shares:
-                    d = Decision(state, "", tactic, spec.tactics, kind)
+                    d = Decision(state, "", tactic, (*spec.tactics, *reactions), kind)
                     for line in p.lines_for(tactic):
                         text = line.replace("{fake}", w.values[kind] if kind else "")
                         r = check_reply(
