@@ -58,6 +58,7 @@ async def test_brain_speaks_only_gated_text(make_engine, fake_llm):
 async def test_slow_model_gets_a_vetted_line(make_engine):
     class Slow:
         name = "slow"
+        requires_disclosure = False
 
         async def complete(self, *a, **k):
             await asyncio.sleep(5)

@@ -55,6 +55,7 @@ class FakeLLM:
     """Returns whatever the test wants, wrapped as the JSON the engine expects."""
 
     name = "fake"
+    requires_disclosure = False
 
     def __init__(self, reply):
         self.reply = reply

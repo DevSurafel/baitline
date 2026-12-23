@@ -62,8 +62,8 @@ class Settings(BaseSettings):
     canary_email_domain: str = "example.com"
     canary_links_enabled: bool = False
 
-    # LLM (any OpenAI-compatible endpoint; "scripted" needs none)
-    llm_provider: Literal["scripted", "openai_compatible"] = "scripted"
+    # LLM (any OpenAI-compatible endpoint, or Claude; "scripted" needs none)
+    llm_provider: Literal["scripted", "openai_compatible", "anthropic"] = "scripted"
     llm_base_url: str = "http://localhost:11434/v1"
     llm_api_key: SecretStr = SecretStr("not-needed")
     llm_model: str = ""

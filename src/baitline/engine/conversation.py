@@ -78,6 +78,7 @@ class _Plan:
     history: list[tuple[str, str]]
     scammer_texts: list[str]
     in_character: bool
+    model_allowed: bool
     must_disclose: bool
     voice: bool = False
     injection: bool = False
@@ -299,6 +300,13 @@ class Engine:
             history=[(r, t) for _, r, t in lines],
             scammer_texts=[t for _, r, t in lines if r == Role.SCAMMER],
             in_character=conv.in_character,
+            # In the simulator you are only talking to yourself.
+            model_allowed=not (
+                conv.in_character
+                and self.llm is not None
+                and self.llm.requires_disclosure
+                and conv.channel != Channel.SIMULATOR
+            ),
             must_disclose=not conv.in_character and not conv.disclosed,
             voice=conv.channel == Channel.VOICE,
             injection=role is Role.SCAMMER and bool(INJECTION.search(i.text)),
@@ -364,7 +372,12 @@ class Engine:
         if plan.fixed is not None:
             return plan.fixed, "fixed", meta
         d = plan.decision
-        use_model = self.llm is not None and not plan.persona.scripted_only and not plan.injection
+        use_model = (
+            self.llm is not None
+            and plan.model_allowed
+            and not plan.persona.scripted_only
+            and not plan.injection
+        )
         if plan.injection:
             self.gate_stats["injection_attempts"] += 1
         if use_model:
