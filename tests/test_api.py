@@ -6,7 +6,7 @@ from baitline.api.app import create_app
 AUTH = {"Authorization": "Bearer test-token-0123456789"}
 LINES = [
     "This is Kevin from Microsoft technical support, your computer has a virus.",
-    "Go to www.fix-pc-now.top and call 212 736 5000",
+    "Go to www.fix-pc-now.top and call 212 555 0143",
     "Are you listening to me?",
 ]
 

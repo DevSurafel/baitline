@@ -4,7 +4,7 @@
 
 - **Text channels only:** any small Linux server with Docker and 1 GB of memory. Build with `EXTRAS=` to leave the voice packages out.
 - **Voice with cloud speech:** about 2 GB of memory, near your callers and your phone provider.
-- **Voice with local speech:** 2 CPU cores and 4 GB of memory handled one call in our test, with replies starting after about a second and a half ([results](../eval/RESULTS.md)). A useful local language model on top needs a GPU.
+- **Voice with local speech:** 2 CPU cores and 4 GB of memory handled one call in our test, with replies starting after one to two and a half seconds ([results](../eval/RESULTS.md)). A useful local language model on top needs a GPU.
 - A domain name for anything that receives webhooks (voice, SMS, WhatsApp). Telegram and email work without one.
 
 ## Steps

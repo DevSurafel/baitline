@@ -36,10 +36,10 @@ async def run(e, chat, scripts):
 async def test_shared_indicator_links_different_scripts(make_engine, chat):
     e = await make_engine()
     out = await run(
-        e, chat, [[*PARCEL, "Call 212 736 5000"], [*TECH_A, "Ring 212 736 5000"], TECH_OTHER]
+        e, chat, [[*PARCEL, "Call 212 555 0143"], [*TECH_A, "Ring 212 555 0143"], TECH_OTHER]
     )
     assert [c["conversations"] for c in out] == [2]
-    assert "shared phone +12127365000" in out[0]["why"][0]
+    assert "shared phone +12125550143" in out[0]["why"][0]
 
 
 async def test_similar_scripts_are_grouped_and_different_ones_are_not(make_engine, chat):

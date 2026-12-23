@@ -26,8 +26,8 @@ RATE = 8000
 @pytest.mark.parametrize(
     "text,secret",
     [
-        ("Call me on 212 736 5000 now", "5000"),
-        ("Call two one two, seven three six, five thousand", "seven"),
+        ("Call me on 212 555 0143 now", "0143"),
+        ("Call two one two, five five five, zero one four three", "zero one"),
         ("My name is Kevin Sharma", "Kevin"),
         ("Kevin here. Listen to me.", "Kevin"),
         ("I told you. Rajesh will call.", "Rajesh"),
@@ -115,8 +115,8 @@ def test_rules_for_making_clips(make_settings):
 
 def test_png(tmp_path):
     lines = prepare(
-        [turn(0, Role.SCAMMER, "Call 212 736 5000, this is Kevin."), turn(1, Role.PERSONA, "Is it about my beans, dear?")],
-        0, 1, ["+12127365000", "Kevin"],
+        [turn(0, Role.SCAMMER, "Call 212 555 0143, this is Kevin."), turn(1, Role.PERSONA, "Is it about my beans, dear?")],
+        0, 1, ["+12125550143", "Kevin"],
     )  # fmt: skip
     assert "Kevin" not in lines[0].text and lines[0].masked and not lines[1].masked
     p = chat_png(lines, tmp_path / "c.png", title="Margaret vs. a scammer")

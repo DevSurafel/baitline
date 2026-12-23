@@ -83,7 +83,7 @@ class Settings(BaseSettings):
     # Voice
     stt_provider: Literal["whisper", "deepgram", "openai"] = "whisper"
     stt_model: str = "base.en"
-    tts_provider: Literal["kokoro", "piper", "deepgram", "openai", "elevenlabs"] = "kokoro"
+    tts_provider: Literal["kokoro", "piper", "deepgram", "openai", "elevenlabs"] = "piper"
     deepgram_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None
     elevenlabs_api_key: SecretStr | None = None

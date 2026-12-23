@@ -15,7 +15,7 @@ SCRIPT = [
     "Are you listening to me? How many times do I have to say it?",
     "Pay the fee with a Steam gift card.",
     "Or send bitcoin to 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
-    "Call me back on 212 736 5000 if we are cut off.",
+    "Call me back on 212 555 0143 if we are cut off.",
 ]
 
 
@@ -27,7 +27,7 @@ async def test_full_conversation_gives_a_report(make_engine, chat):
         rep = ScamReport.model_validate((await s.get(Report, out[0].conversation_id)).data)
     assert rep.scam_type == "tech_support"
     assert rep.impersonated == "Microsoft"
-    assert {"AnyDesk", "fix-pc-now.top", "Steam", "+12127365000"} <= {
+    assert {"AnyDesk", "fix-pc-now.top", "Steam", "+12125550143"} <= {
         i.value for i in rep.indicators
     }
 

@@ -56,12 +56,12 @@ def test_deobfuscation():
 
 def test_indicator_types():
     got = find(
-        "Call +1 212 736 5000 or mail Help@Secure-Pay.xyz. Go to https://login.secure-pay.xyz/a?b=1. "
+        "Call +1 212 555 0143 or mail Help@Secure-Pay.xyz. Go to https://login.secure-pay.xyz/a?b=1. "
         "IBAN DE89 3704 0044 0532 0130 00. Install AnyDesk, then buy a Steam card or use Zelle. "
         "My telegram is @kevin_support1"
     )
     for want in [
-        (T.PHONE, "+12127365000"), (T.EMAIL, "help@secure-pay.xyz"), (T.DOMAIN, "secure-pay.xyz"),
+        (T.PHONE, "+12125550143"), (T.EMAIL, "help@secure-pay.xyz"), (T.DOMAIN, "secure-pay.xyz"),
         (T.URL, "https://login.secure-pay.xyz/a?b=1"), (T.IBAN, "DE89370400440532013000"),
         (T.APP, "AnyDesk"), (T.GIFT_CARD, "Steam"), (T.PAYMENT_APP, "Zelle"), (T.HANDLE, "@kevin_support1"),
     ]:  # fmt: skip
@@ -84,7 +84,7 @@ def test_every_indicator_points_to_its_turn():
     lines = [
         (0, "scammer", "Hello, this is Kevin from Amazon."),
         (1, "persona", "Hello dear."),
-        (2, "scammer", "Call me back on 212 736 5000 please."),
+        (2, "scammer", "Call me back on 212 555 0143 please."),
     ]
     for i in extract_rules(lines):
         turn = next(t for n, _, t in lines if n == i.evidence.turn)
@@ -105,8 +105,8 @@ def test_persona_words_and_canary_values_are_not_indicators():
 
     w = make_wallet("z")
     lines = [
-        (0, "persona", "My number is 212 736 5000."),
-        (1, "scammer", f"So your number is 212 736 5000 and your mail is {w.values['email']}?"),
+        (0, "persona", "My number is 212 555 0143."),
+        (1, "scammer", f"So your number is 212 555 0143 and your mail is {w.values['email']}?"),
     ]
     assert not [i for i in extract_rules(lines, wallet=w) if i.type in (T.PHONE, T.EMAIL)]
 

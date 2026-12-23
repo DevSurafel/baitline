@@ -17,7 +17,7 @@ LINES = [
     "This is Kevin from Microsoft technical support, your computer has a virus.",
     f"Download AnyDesk from www.fix-pc-now.top and pay bitcoin to {BTC}",
     "Or use routing number 021000021, account number 000123456789.",
-    "Call 212 736 5000 or mail kevin@fix-pc-now.top",
+    "Call 212 555 0143 or mail kevin@fix-pc-now.top",
 ]
 
 
@@ -51,7 +51,7 @@ async def test_public_feed_never_holds_private_types(make_engine, chat):
             + await feed.feed_stix(s, "T", "human")
         )
     assert {i["type"] for i in data["indicators"]} == {"domain", "crypto_address"}
-    for private in ["7365000", "000123456789", "021000021", "kevin@", "Kevin", "+1202555"]:
+    for private in ["5550143", "000123456789", "021000021", "kevin@", "Kevin", "+1202555"]:
         assert private not in everything, private
     assert "anydesk.com" not in everything
     assert data["patterns"]["impersonated_brands"] == {"Microsoft": 3}
@@ -128,7 +128,7 @@ async def test_trusted_bundle_is_signed_complete_and_logged(make_engine, chat, t
         b = await trusted.bundle(s, r, instance="T", review_mode="human", key=key, actor="t")
         assert await s.scalar(select(AuditLog).where(AuditLog.action == "trusted_export"))
     values = {i["value"] for i in b["payload"]["indicators"]}
-    assert {"000123456789", "+12127365000"} <= values
+    assert {"000123456789", "+12125550143"} <= values
     pub = trusted.public_key_b64(key)
     again = json.loads(json.dumps(b))
     assert trusted.verify(again, pub)
