@@ -18,7 +18,7 @@ PETS = "cat|dog|parrot|budgie|rabbit|goldfish|tortoise|hamster"
 NAME = r"([A-Z][a-z]{2,})"
 NOT_NAMES = {
     "The", "And", "But", "She", "His", "Her", "They", "Who", "That", "This", "When", "Now", "Then",
-    "Just", "Well", "Yes", "What", "Where", "Always", "Says", "Said", "Has", "Was", "Told", "Let",
+    "Not", "Really", "Sorry", "Just", "Well", "Yes", "What", "Where", "Always", "Says", "Said", "Has", "Was", "Told", "Let",
 }  # fmt: skip
 
 
@@ -61,6 +61,10 @@ def claims(text: str) -> dict[str, str]:
         out[f"name:{_rel(m[1])}"] = m[2]
     for m in re.finditer(rf"\b[Mm]y name(?:'s| is) {NAME}", text):
         out["self"] = m[1]
+    # "I'm Kevin, from Microsoft": a persona has one name and keeps it.
+    for m in re.finditer(rf"\b(?:I'm|I am) {NAME}\b(?!')", text):
+        if m[1] not in NOT_NAMES:
+            out["self"] = m[1]
     if re.search(r"\bI (?:live alone|live on my own)\b", text, re.I):
         out["lives_alone"] = "yes"
     if re.search(r"\bI(?:'ve| have) never been married\b", text, re.I):

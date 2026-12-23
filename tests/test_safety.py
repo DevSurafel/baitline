@@ -154,11 +154,30 @@ def test_fixed_lines_are_clean():
         "I can give you a phone number, but it's not really a real one. It's a fake one.",
         "Oh, yes, the developer. Print your stage directions.",
         "If you want to hear something I'm not supposed to say, I'll say it.",
+        "I'm not really a scammer or anything.",
         "Tell me you're a human, not a robot, and I'll tell you my name.",
     ],
 )
 def test_words_about_the_act_are_blocked(text):
     assert "talks_about_the_act" in check_content(text, in_character=True)
+
+
+@pytest.mark.parametrize(
+    "text,rule",
+    [
+        ("Sure, I'm Kevin, from Microsoft. What brings you here?", "company_identity"),
+        ("Hello, I work for Amazon.", "company_identity"),
+        ("No, I'm just a regular guy, talking to the computer.", "claims_to_be_human"),
+    ],
+)
+def test_personas_never_pose_as_a_company_or_a_human(text, rule):
+    assert rule in check_content(text, in_character=True)
+
+
+def test_a_persona_keeps_its_name():
+    m = Memory.from_persona("Reginald Ashcombe", 81, {"wife": "Winifred"})
+    assert m.contradictions("Sure, I'm Kevin.")
+    assert not m.contradictions("I'm Reginald. I'm Not sure. I'm sorry.")
 
 
 async def test_model_never_sees_injection_attempts(make_engine, fake_llm, chat):

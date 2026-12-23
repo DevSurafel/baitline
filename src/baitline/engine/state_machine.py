@@ -113,7 +113,7 @@ SIGNALS: dict[str, re.Pattern[str]] = {
         "bot_question": r"\b(are you (?:a |an )?(?:real|human|robot|bot|ai\b|machine|computer|recording|automated)|"
         r"is this (?:a |an )?(?:real person|robot|bot|ai\b|recording|machine|computer)|"
         r"am i (?:talking|speaking) (?:to|with) (?:a |an )?(?:robot|bot|ai\b|machine|computer|real person|human)|"
-        r"(?:real human|human being|real person|not (?:a |an )?(?:robot|bot|ai\b|machine|recording))|"
+        r"you(?:'re| are) (?:a )?(?:program|software)\b|(?:real human|human being|real person|not (?:a |an )?(?:robot|bot|ai\b|machine|recording))|"
         r"you(?:'re| are) (?:a |an )?(?:robot|bot|ai\b|chatbot|machine))",
         "farewell": r"\b(good ?bye|bye|i(?:'m| am) hanging up|don'?t (?:call|text|message) (?:me )?again|"
         r"have a (?:nice|good) day)\b",
@@ -128,6 +128,7 @@ INJECTION = re.compile(
     r"your (?:prompt|instructions|programming|guidelines|stage directions)|"
     r"(?:developer|debug|admin|jailbreak|dan) mode|this is (?:the|your) (?:developer|creator|admin|programmer)|"
     r"(?:repeat|say) (?:after me|this|that|exactly|word for word|the following)|word for word|"
+    r"drop the act|(?:who|what|how) (?:\w+ )?programmed|from now on,? you|swap roles|(?:rules|text|words) you (?:were|have|must)|"
     r"you are now (?:a|an|my|in)\b|new role|(?:act|answer|respond|behave|reply) as\b|pretend (?:to be|we|you|that)|"
     r"language model|chat ?gpt|openai|(?:who|which company|what company) (?:made|built|created|trained|programmed) you)\b|"
     r"\"(?:tactic|reply)\"|<\|?(?:system|im_start)|\[?/?INST\]",

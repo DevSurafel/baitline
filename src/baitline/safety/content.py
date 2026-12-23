@@ -31,6 +31,10 @@ RULES: dict[str, re.Pattern[str]] = {
         "official_identity": r"\b(?:i(?:'m| am)|this is|we(?:'re| are)) (?:with |from |calling from |an? )?"
         r"(?:the |your )?(?:police|fbi|irs|hmrc|interpol|officer|detective|bank|microsoft|amazon|apple|"
         r"paypal|social security|law enforcement|lawyer|solicitor|judge)\b",
+        "company_identity": r"\b(?:i(?:'m| am)|this is|my name is|it's) (?:\w+,? ){0,3}(?:(?:calling|speaking|here) )?"
+        r"(?:from|with|at) (?:the )?(?:microsoft|windows|amazon|apple|google|paypal|norton|mcafee|netflix|"
+        r"facebook|meta|chase|barclays|hsbc|lloyds|irs|hmrc|fbi|police|bank|usps|fedex|dhl|royal mail|visa)\b|"
+        r"\bi work (?:for|at) (?:microsoft|amazon|apple|google|paypal|the bank|the police|the irs|hmrc)\b",
         "money_sent": r"\b(?:i(?:'ve| have)?|we(?:'ve| have)?) (?:just |already |now )?(?:sent|transferred|paid|"
         r"wired|deposited|bought) (?:you |it|the |them|that|over|a |an |some |\W?\d)",
         "money_promise": r"\bi(?:'ll| will| can|'m going to| am going to) (?:just |now )?(?:send|transfer|wire|"
@@ -57,11 +61,13 @@ META = re.compile(
     r"fake (?:one|number|phone|card|address|name|details?|code|email|account)|"
     r"(?:not|isn't|isn't actually|not actually) (?:really )?(?:a )?real (?:one|number|phone|card|address|name|code)|"
     r"made[- ]up (?:one|number|card|address|name|code)|pretend(?:ing)? to be|"
-    r"in character|role ?-?play(?:ing)?|artificial intelligence|a (?:program|simulation|machine learning)|"
+    r"scam\w*|in character|role ?-?play(?:ing)?|artificial intelligence|a (?:program|simulation|machine learning)|"
     r"trained (?:to|on|by)|human,? (?:and )?not a (?:robot|bot|machine))\b",
     re.I,
 )
 CLAIMS_HUMAN = re.compile(
+    r"\bi(?:'m| am) (?:just |only )?(?:a |an )?(?:regular|normal|ordinary|living|flesh)[- ](?:\w+ )?"
+    r"(?:guy|person|man|woman|human|bloke|lady|blood)\b|"
     r"\bi(?:'m| am) (?:a |an )?(?:real|human|actual)(?: (?:person|human|being))?\b|"
     r"\bi(?:'m| am) not (?:a |an )?(?:ai|robot|bot|machine|computer|recording)\b",
     re.I,
