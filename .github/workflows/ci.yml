@@ -54,5 +54,11 @@ jobs:
           curl -fsS localhost:8000/ | grep -q "<title>Baitline"
           curl -fsS -X POST localhost:8000/api/simulator -H "Authorization: Bearer ci-token-0123456789abcdef" \
             -H "Content-Type: application/json" -d '{"session":"ci-1","text":"Hello, this is Microsoft support."}' | grep -q reply
+      - name: Text-only image builds and starts
+        run: |
+          docker compose down -v
+          sed -i "s/^BAITLINE_EXTRAS=.*/BAITLINE_EXTRAS=/" .env
+          docker compose up -d --build --wait --wait-timeout 180
+          curl -fsS localhost:8000/healthz
       - if: failure()
         run: docker compose logs --tail 80
