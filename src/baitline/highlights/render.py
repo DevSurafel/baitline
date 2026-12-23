@@ -85,9 +85,9 @@ def chat_png(lines: Sequence[Line], path: Path, *, title: str, simulated: bool =
     blocks = [(ln, textwrap.wrap(ln.text, 42) or [""]) for ln in lines]
     line_h = 46
     height = 150 + sum(len(w) * line_h + 84 for _, w in blocks) + 90
-    img = Image.new("RGB", (width, height), "#f3efe6")
+    img = Image.new("RGB", (width, height), "#e8edf0")
     d = ImageDraw.Draw(img)
-    d.rectangle((0, 0, width, 110), fill="#23402f")
+    d.rectangle((0, 0, width, 110), fill="#17263a")
     d.text((pad, 32), title, font=head, fill="#ffffff")
     y = 150
     for ln, wrapped in blocks:
@@ -95,12 +95,12 @@ def chat_png(lines: Sequence[Line], path: Path, *, title: str, simulated: bool =
         w = int(max(d.textlength(x, font=font) for x in wrapped)) + 56
         h = len(wrapped) * line_h + 32
         x = width - pad - w if ours else pad
-        d.rounded_rectangle((x, y, x + w, y + h), 26, fill="#cfe8d4" if ours else "#ffffff")
+        d.rounded_rectangle((x, y, x + w, y + h), 26, fill="#f6c933" if ours else "#ffffff")
         for i, row in enumerate(wrapped):
-            d.text((x + 28, y + 14 + i * line_h), row, font=font, fill="#1c241f")
+            d.text((x + 28, y + 14 + i * line_h), row, font=font, fill="#17263a")
         y += h + 52
     d.text(
-        (pad, height - 58), WATERMARK_SIM if simulated else WATERMARK, font=small, fill="#5b665f"
+        (pad, height - 58), WATERMARK_SIM if simulated else WATERMARK, font=small, fill="#506078"
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     img.save(path)
@@ -118,7 +118,7 @@ def _ass(lines: Sequence[Line], offset: float, length: float, watermark: str) ->
         "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, "
         "BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, "
         "Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        "Style: persona,DejaVu Sans,62,&H00D4E8CF,&H0070806F,&H00101010,&H00000000,-1,0,0,0,100,100,0,0,1,3,0,5,90,90,40,1\n"
+        "Style: persona,DejaVu Sans,62,&H0033C9F6,&H0070806F,&H00101010,&H00000000,-1,0,0,0,100,100,0,0,1,3,0,5,90,90,40,1\n"
         "Style: scammer,DejaVu Sans,62,&H00FFFFFF,&H00808080,&H00101010,&H00000000,-1,0,0,0,100,100,0,0,1,3,0,5,90,90,40,1\n"
         "Style: mark,DejaVu Sans,34,&H00C8D0CA,&H00C8D0CA,&H00101010,&H00000000,0,0,0,0,100,100,0,0,1,0,0,2,60,60,90,1\n\n"
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
@@ -213,8 +213,8 @@ def call_mp4(
         graph = (
             f"[0:a]asetrate={rate}*{pitch},aresample=44100,atempo={1 / pitch:.5f}[c];"
             f"[1:a]aresample=44100[p];[c][p]amix=inputs=2:normalize=0,asplit=2[a][w];"
-            f"[w]showwaves=s=1080x260:mode=cline:rate=25:colors=0xCFE8D4[wave];"
-            f"color=c=0x1F2F26:s=1080x1920:r=25:d={length:.2f}[bg];"
+            f"[w]showwaves=s=1080x260:mode=cline:rate=25:colors=0xF6C933[wave];"
+            f"color=c=0x17263A:s=1080x1920:r=25:d={length:.2f}[bg];"
             f"[bg][wave]overlay=0:1380:shortest=0[v0];[v0]ass=c.ass[v]"
         )
         cmd = [

@@ -9,6 +9,7 @@ from baitline.canary import Wallet
 from baitline.engine.speech import ONES, TEENS, TENS, deobfuscate, spoken_digits
 from baitline.intel.extract import BARE, EMAIL, HANDLE, IBAN, NAME, TOKEN, URL, extract_rules
 from baitline.intel.taxonomy import name_patterns
+from baitline.models import IndicatorType
 
 MASK = "[removed]"
 NUMBER_WORD = "|".join([*ONES, *TEENS, *TENS, "hundred", "thousand", "double", "triple"])
@@ -21,10 +22,12 @@ STREET = re.compile(
     r"Boulevard|Place|Terrace|Crescent|Row|Rise|Acre|Gardens)\b"
 )
 CAPITAL = re.compile(r"(?<![.!?]\s)(?<!^)(?<![\"'(])\b[A-Z][a-z]{2,}\b")
+# App, gift card and payment brands say nothing about a person.
+PUBLIC_NAMES = {IndicatorType.APP, IndicatorType.GIFT_CARD, IndicatorType.PAYMENT_APP}
 HARMLESS = set(
     "Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April May June "
     "July August September October November December Internet English Christmas Sir Madam Hello "
-    "Okay Yes Google Windows Bitcoin".split()
+    "Okay Yes Google Windows Bitcoin Steam Target Walmart Razer Vanilla Zelle Venmo Play".split()
 )
 
 
@@ -40,7 +43,8 @@ def redact(
     out = text.replace("\u2019", "'")
     values = [*indicators, *protected, *(wallet.values.values() if wallet else ())]
     for m in extract_rules([(0, "scammer", out)]):
-        values.append(m.value)
+        if m.type not in PUBLIC_NAMES:
+            values.append(m.value)
     brands = [p for _, p in name_patterns("brands")]
     for value in sorted({v for v in values if len(v) >= 3}, key=len, reverse=True):
         if any(p.fullmatch(value) for p in brands):

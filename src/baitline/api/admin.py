@@ -130,7 +130,15 @@ async def conversations(
     if flagged is not None:
         q = q.where(Conversation.flagged.is_(flagged))
     async with request.app.state.db.session() as s:
-        return [_conv(c, r, n or 0) for c, r, n in (await s.execute(q)).all()]
+        rows = (await s.execute(q)).all()
+        tapes: dict[str, list[str]] = {c.id: [] for c, _, _ in rows}
+        for ident, state in await s.execute(
+            select(Turn.conversation_id, Turn.state)
+            .where(Turn.conversation_id.in_(tapes), Turn.role == Role.PERSONA)
+            .order_by(Turn.conversation_id, Turn.idx)
+        ):
+            tapes[ident].append(state)
+        return [{**_conv(c, r, n or 0), "tape": tapes[c.id]} for c, r, n in rows]
 
 
 async def _load(request: Request, ident: str) -> tuple[Conversation, list[Turn], Report | None]:

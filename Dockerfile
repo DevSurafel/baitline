@@ -1,0 +1,28 @@
+FROM node:22-alpine AS dashboard
+WORKDIR /d
+COPY dashboard/package.json dashboard/package-lock.json ./
+RUN npm ci
+COPY dashboard/ ./
+RUN npm run build
+
+FROM python:3.12-slim
+# EXTRAS=voice,embeddings gives the full image; EXTRAS= gives a small text-only one.
+ARG EXTRAS=voice
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY pyproject.toml README.md LICENSE LICENSE-CONTENT.md ./
+COPY src ./src
+COPY personas ./personas
+COPY taxonomy ./taxonomy
+RUN pip install --no-cache-dir ".[${EXTRAS}]"
+COPY --from=dashboard /d/dist ./dashboard
+RUN useradd --create-home baitline && mkdir -p /app/data && chown -R baitline /app/data /app/personas
+USER baitline
+ENV BAITLINE_DATA_DIR=/app/data BAITLINE_PERSONAS_DIR=/app/personas
+VOLUME /app/data
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s \
+  CMD python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"
+CMD ["baitline", "serve", "--host", "0.0.0.0"]

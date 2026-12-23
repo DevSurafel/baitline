@@ -1,0 +1,42 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      BAITLINE_DATABASE_URL: postgresql+asyncpg://baitline:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/baitline
+    ports: ["127.0.0.1:8000:8000"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes:
+      - data:/app/data
+      - personas:/app/personas
+    depends_on:
+      db: { condition: service_healthy }
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: baitline
+      POSTGRES_DB: baitline
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U baitline"]
+      interval: 5s
+      retries: 20
+
+  # HTTPS with automatic certificates: docker compose --profile https up -d
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${BAITLINE_DOMAIN:-localhost} --to app:8000
+    ports: ["80:80", "443:443"]
+    volumes: ["caddy:/data"]
+
+volumes:
+  data:
+  db:
+  personas:
+  caddy:

@@ -40,11 +40,12 @@ async def stats_page(request: Request) -> str:
     )
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(st["instance"])}</title>
-<style>body{{margin:0;background:#f3efe6;color:#1c241f;font:18px/1.5 Georgia,serif}}
-main{{max-width:40rem;margin:0 auto;padding:12vh 1.5rem}}h1{{font-size:1.2rem;color:#23402f}}
-.n{{font-size:clamp(3rem,14vw,6rem);line-height:1;margin:.2em 0;color:#23402f}}
-ul{{list-style:none;padding:0}}li{{display:flex;justify-content:space-between;border-top:1px solid #cfc8b8;padding:.5rem 0}}
-small{{color:#5b665f}}</style></head><body><main><h1>{e(st["instance"])}</h1>
+<style>body{{margin:0;background:#e8edf0;color:#17263a;font:1.1rem/1.5 system-ui,sans-serif}}
+main{{max-width:40rem;margin:0 auto;padding:10vh 1.5rem}}h1{{font-size:1.2rem}}
+.n{{font-size:clamp(3rem,14vw,6rem);font-weight:800;line-height:1;margin:.3em 0;padding:.15em .2em;
+background:#f6c933;display:inline-block}}
+ul{{list-style:none;padding:0}}li{{display:flex;justify-content:space-between;border-top:1.5px solid #c2ccd6;padding:.5rem 0}}
+small{{color:#506078}}a{{color:#1d5fa8}}</style></head><body><main><h1>{e(st["instance"])}</h1>
 <p class="n">{_span(st["time_wasted_s"])}</p><p>of scammers' time spent on AI decoys, across
 {st["conversations"]} conversation{"" if st["conversations"] == 1 else "s"}.</p>
 <h2>Top scam types this week</h2><ul>{rows or "<li>Nothing yet</li>"}</ul>

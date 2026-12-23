@@ -50,6 +50,7 @@ def test_details_are_masked(text, secret):
 def test_brands_and_jokes_survive():
     t = "I am calling from Microsoft about your computer."
     assert redact(t) == t
+    assert redact("Pay with a Steam gift card.") == "Pay with a Steam gift card."
     assert redact("My dahlias took second prize.") == "My dahlias took second prize."
 
 
