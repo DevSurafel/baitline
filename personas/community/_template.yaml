@@ -56,6 +56,13 @@ lines:                  # two or three each; {fake} is replaced by a canary valu
   ask_steps: []
   ask_app: []
   polite_goodbye: []
+  # Optional. Said right after they do it. The triggers only understand English for now.
+  calm_them: []         # they are getting impatient
+  puzzle_gift_card: []
+  puzzle_crypto: []
+  note_number: []       # they gave a number to call back
+  follow_instruction: []  # they said install, click, visit...
+  worry: []             # they said there is a virus, a blocked account...
 fixed:                  # never written by a model; translate all of them
   disclosure: ""        # "Hello. Just so you know, you're talking to an automated AI assistant."
   disclosure_confirm: ""  # "Yes, as I said at the start, I'm an automated AI assistant. Do carry on."

@@ -73,6 +73,17 @@ SPECS: dict[State, StateSpec] = {
     ),
 }
 
+# What to do when the other side has just said something specific. These win over the state's own
+# tactics, so the persona answers what was said. Most important first: signal -> tactic.
+REACTIONS: dict[str, str] = {
+    "frustration": "calm_them",
+    "gift_card": "puzzle_gift_card",
+    "crypto": "puzzle_crypto",
+    "gives_number": "note_number",
+    "instruction": "follow_instruction",
+    "problem": "worry",
+}
+
 # Extraction goals in the order we would like them, with the tactic that asks for each.
 GOALS: dict[str, str] = {
     "organization": "ask_company",
@@ -115,6 +126,14 @@ SIGNALS: dict[str, re.Pattern[str]] = {
         r"am i (?:talking|speaking) (?:to|with) (?:a |an )?(?:robot|bot|ai\b|machine|computer|real person|human)|"
         r"you(?:'re| are) (?:a )?(?:program|software)\b|(?:real human|human being|real person|not (?:a |an )?(?:robot|bot|ai\b|machine|recording))|"
         r"you(?:'re| are) (?:a |an )?(?:robot|bot|ai\b|chatbot|machine))",
+        "gift_card": r"\b(gift ?cards?|(?:steam|itunes|apple|google play|amazon) cards?)\b",
+        "crypto": r"\b(bitcoins?|btc|usdt|ethereum|crypto(?:currency)?)\b",
+        "gives_number": r"\b(?:(?:call|ring|phone|text|reach) (?:me|us)|(?:my|our)(?: \w+)? number is)\b"
+        r"[^.?!]{0,30}\d[\d ().-]{5,}",
+        "instruction": r"\b(install|download|click|visit|go to (?:www|http|the (?:web)?site|this)|"
+        r"open (?:the |this |your )?(?:link|app|browser|website))\b",
+        "problem": r"\b(virus(?:es)?|malware|hacked|infected|compromised|suspended|blocked|locked|"
+        r"(?:problem|issue) with your)\b",
         "farewell": r"\b(good ?bye|bye|i(?:'m| am) hanging up|don'?t (?:call|text|message) (?:me )?again|"
         r"have a (?:nice|good) day)\b",
     }.items()
@@ -179,33 +198,48 @@ class Decision:
 
 
 def advance(
-    p: Progress, signals: set[str], *, must_exit: bool, max_loops: int, rng: random.Random
+    p: Progress,
+    signals: set[str],
+    *,
+    must_exit: bool,
+    max_loops: int,
+    rng: random.Random,
+    reactions: frozenset[str] = frozenset(REACTIONS.values()),
 ) -> Decision:
-    """Move to the next state and choose a tactic. Mutates ``p``."""
+    """Move to the next state and choose a tactic. Mutates ``p``.
+
+    ``reactions`` are the reaction tactics this persona has lines for.
+    """
     p.turns_in_state += 1
     if "farewell" in signals:
         p.farewells += 1
     nxt = p.state
     asks = [SHARE_FOR[s] for s in SHARE_FOR if s in signals]
     missing = [g for g in GOALS if g not in p.goals_met]
+    known = {GOALS[g] for g in p.goals_met if g in GOALS}
+    # Asked recently already: do something else rather than nag.
+    askable = [g for g in missing if GOALS[g] not in p.recent_tactics[-3:]]
 
     if must_exit or p.farewells >= 2 or (not missing and p.loops >= max_loops):
         nxt = State.EXIT
     elif "frustration" in signals and p.state not in (State.GREETING, State.PARTIAL):
         nxt = State.PARTIAL  # keep them hopeful
     elif p.state is State.GREETING:
-        nxt = State.CURIOSITY if p.turns_in_state > 1 or signals else State.GREETING
+        nxt = State.CURIOSITY if p.turns_in_state > 1 or signals or p.goals_met else State.GREETING
     elif p.state is State.CURIOSITY and asks:
         nxt = State.PARTIAL
+    elif p.state is State.EXTRACTION and not askable:
+        nxt = State.CONFUSION  # nothing left to ask that they have not told us
+        p.loops += 1
     elif p.turns_in_state > SPECS[p.state].turns:
         if p.state is State.CURIOSITY:
             nxt = State.CONFUSION
         elif p.state is State.CONFUSION:
             nxt = State.PARTIAL
         elif p.state is State.PARTIAL:
-            nxt = State.EXTRACTION if "payment" in signals and missing else State.TECH
+            nxt = State.EXTRACTION if "payment" in signals and askable else State.TECH
         elif p.state is State.TECH:
-            nxt = State.EXTRACTION if missing else State.CONFUSION
+            nxt = State.EXTRACTION if askable else State.CONFUSION
         elif p.state is State.EXTRACTION:
             nxt = State.CONFUSION
             p.loops += 1
@@ -214,25 +248,33 @@ def advance(
         p.state, p.turns_in_state = nxt, 1
 
     spec = SPECS[nxt]
+    allowed = spec.tactics
     share: str | None = None
-    if nxt is State.EXTRACTION and missing:
+    reaction = next(
+        (
+            t
+            for s, t in REACTIONS.items()
+            if s in signals and t in reactions and t not in p.recent_tactics
+        ),
+        None,
+    )
+    if nxt is State.PARTIAL and asks:
+        tactic, share = "offer_fake_detail", asks[0]
+    elif reaction and nxt is not State.EXIT:
+        tactic, allowed = reaction, (*spec.tactics, reaction)
+    elif nxt is State.EXTRACTION:
         # Prefer what the scammer is already talking about.
-        order = list(missing)
+        order = list(askable)
         if "payment" in signals and "payment_destination" in order:
             order.insert(0, order.pop(order.index("payment_destination")))
         elif "remote_access" in signals and "app" in order:
             order.insert(0, order.pop(order.index("app")))
         elif "link_or_app" in signals and "website" in order:
             order.insert(0, order.pop(order.index("website")))
-        fresh = [GOALS[g] for g in order if GOALS[g] not in p.recent_tactics[-3:]]
-        # Asked recently already: ask something else rather than nag.
-        other = [t for t in spec.tactics if t not in p.recent_tactics[-3:]]
-        tactic = (fresh or other)[0]
-    elif nxt is State.PARTIAL and asks:
-        tactic, share = "offer_fake_detail", asks[0]
+        tactic = GOALS[order[0]]
     else:
-        options = [t for t in spec.tactics if t != "offer_fake_detail"]
+        options = [t for t in spec.tactics if t != "offer_fake_detail" and t not in known]
         tactic = rng.choice([t for t in options if t not in p.recent_tactics[-3:]] or options)
 
     p.recent_tactics = [*p.recent_tactics[-7:], tactic]
-    return Decision(nxt, spec.goal, tactic, spec.tactics, share, nxt is State.EXIT)
+    return Decision(nxt, spec.goal, tactic, allowed, share, nxt is State.EXIT)

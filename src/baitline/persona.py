@@ -16,6 +16,9 @@ from baitline.engine.lines import (
     DISCLOSURE_CONFIRM,
     MIX_UP_GOODBYE,
 )
+from baitline.engine.state_machine import REACTIONS
+
+REACTION_TACTICS = frozenset(REACTIONS.values())
 
 
 class Voice(BaseModel):
@@ -72,7 +75,12 @@ class Persona(BaseModel):
         if unknown:
             raise ValueError(f"unknown tactics in lines: {sorted(unknown)}")
         if self.language.split("-")[0] != "en":
-            missing = ALL_TACTICS - {"tangent"} - {t for t, v in self.lines.items() if v}
+            missing = (
+                ALL_TACTICS
+                - REACTION_TACTICS
+                - {"tangent"}
+                - {t for t, v in self.lines.items() if v}
+            )
             if self.fixed.disclosure == DISCLOSURE or self.fixed.mix_up_goodbye == MIX_UP_GOODBYE:
                 missing |= {"fixed"}
             if missing:
@@ -83,6 +91,13 @@ class Persona(BaseModel):
     def scripted_only(self) -> bool:
         """The content filters understand English, so other languages use vetted lines only."""
         return self.language.split("-")[0] != "en"
+
+    @property
+    def reactions(self) -> frozenset[str]:
+        """Reactions this persona can say. Optional for other languages, so older files still load."""
+        if self.language.split("-")[0] == "en":
+            return REACTION_TACTICS
+        return REACTION_TACTICS & {t for t, v in self.lines.items() if v}
 
     def lines_for(self, tactic: str) -> list[str]:
         if tactic == "tangent":

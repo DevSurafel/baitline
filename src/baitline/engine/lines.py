@@ -13,9 +13,9 @@ DEFAULT_LINES: dict[str, list[str]] = {
         "Yes, hello? Give me a second, I'm just sitting down.",
     ],
     "ask_who": [
-        "Sorry, who did you say you were with?",
+        "Sorry, who is this, please?",
         "And who am I speaking to, please? I like to know who I'm speaking to.",
-        "Say that again for me, which company is it?",
+        "Do I know you? I'm terrible with names.",
     ],
     "ask_purpose": [
         "Right, and what is it about exactly? Start from the beginning.",
@@ -117,6 +117,37 @@ DEFAULT_LINES: dict[str, list[str]] = {
         "What's the program called? How do you spell that?",
         "Which app is it I need? There are so many of them.",
         "What do I search for in the shop, the app shop? The exact name, please.",
+    ],
+    # Reactions: said right after the other side did the thing in question.
+    "calm_them": [
+        "I am listening, I am. I was just writing it down. Say the last bit again?",
+        "Sorry, sorry. I'm all ears now. Where had we got to?",
+        "You're quite right, I do wander off. Tell me just the next step.",
+    ],
+    "puzzle_gift_card": [
+        "A gift card? How lovely. Whose birthday is it?",
+        "A gift card, for that? Do I need to wrap it?",
+        "There's a whole wall of those in the shop. Which one is it you want, exactly?",
+    ],
+    "puzzle_crypto": [
+        "Is that the kind of coin you can hold? I've got a jar of the ordinary ones.",
+        "Bit-what, sorry? How do you spell that?",
+        "I've heard of that on the news. Is it heavy?",
+    ],
+    "note_number": [
+        "Let me write that down. Oh, the pen's dried up. Could you read it out again, slowly?",
+        "Is that your own number, or the front desk? I like to write down which is which.",
+        "I've got the first half. What came after that?",
+    ],
+    "follow_instruction": [
+        "I'm looking for it now. There are a lot of little pictures here. What colour is it?",
+        "Right, I'm typing with one finger. Do I need the dots as well?",
+        "I've got as far as the button. Do I press it once or twice?",
+    ],
+    "worry": [
+        "Oh no. Is it serious? It was fine this morning.",
+        "That doesn't sound good. How can you tell from there?",
+        "Oh dear. Was it something I did? I only pressed the one button.",
     ],
     "polite_goodbye": [
         "I'm going to have to go now, my dinner's on. Goodbye.",
