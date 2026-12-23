@@ -273,6 +273,7 @@ async def test_llm_outage_falls_back_to_vetted_lines(make_engine, chat):
 
     class Down:
         name = "down"
+        requires_disclosure = False
 
         async def complete(self, *a, **k):
             raise LLMError("offline")

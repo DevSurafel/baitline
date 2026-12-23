@@ -47,6 +47,19 @@ BAITLINE_LLM_MODEL=qwen3:4b-instruct
 
 On Linux, Ollama must listen on the Docker bridge as well (`OLLAMA_HOST=0.0.0.0`). Block port 11434 from the internet with your firewall if you do this. For a cloud API, set its base URL, key, model and **prices**: the daily budget can only count prices you filled in.
 
+To use Claude, make an API key in the [Claude Console](https://platform.claude.com/keys/api-keys), ideally in its own workspace with a monthly spend limit:
+
+```bash
+BAITLINE_LLM_PROVIDER=anthropic
+BAITLINE_LLM_MODEL=claude-haiku-5-5
+BAITLINE_LLM_API_KEY=your-key
+# From https://platform.claude.com/docs/en/models/haiku-5-5/overview, read on 23 December 2026
+BAITLINE_LLM_INPUT_USD_PER_MTOK=0.10
+BAITLINE_LLM_OUTPUT_USD_PER_MTOK=0.50
+```
+
+Anthropic's [usage policy](https://www.anthropic.com/legal/aup) says people must be told they are talking to an AI. So Claude only writes in chats that open with the disclosure. Where the persona stays in character (email), Baitline uses its prepared lines, unless you set `BAITLINE_ALWAYS_DISCLOSE_AI=true`. The policy does not mention scambaiting, so read it yourself before you use this with real scammers. This connection is tested against the documentation, not with a live key.
+
 ## Operating it
 
 - **Stop everything:** the red button in the dashboard, or `docker compose exec app baitline kill`. It stops live calls within about a second and refuses new contact until you switch it off (`baitline kill --off`).
