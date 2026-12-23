@@ -1,6 +1,10 @@
 services:
   app:
-    build: .
+    build:
+      context: .
+      args:
+        # Set BAITLINE_EXTRAS= (empty) in .env for a much smaller image without calls.
+        EXTRAS: ${BAITLINE_EXTRAS-voice}
     restart: unless-stopped
     env_file: .env
     environment:

@@ -6,17 +6,22 @@ COPY dashboard/ ./
 RUN npm run build
 
 FROM python:3.12-slim
-# EXTRAS=voice,embeddings gives the full image; EXTRAS= gives a small text-only one.
+# EXTRAS=voice,embeddings gives the full image; EXTRAS= gives a small one without calls and video clips.
 ARG EXTRAS=voice
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core \
+ && apt-get install -y --no-install-recommends fonts-dejavu-core ${EXTRAS:+ffmpeg} \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY pyproject.toml README.md LICENSE LICENSE-CONTENT.md ./
 COPY src ./src
 COPY personas ./personas
 COPY taxonomy ./taxonomy
-RUN pip install --no-cache-dir ".[${EXTRAS}]"
+# Slow or unstable connections: keep finished downloads between attempts, and try a few times.
+RUN --mount=type=cache,target=/root/.cache/pip \
+  for attempt in 1 2 3 4 5; do \
+    pip install --retries 10 --timeout 60 ".${EXTRAS:+[${EXTRAS}]}" && exit 0; \
+    echo "Attempt $attempt failed, trying again"; sleep 5; \
+  done; exit 1
 COPY --from=dashboard /d/dist ./dashboard
 RUN useradd --create-home baitline && mkdir -p /app/data && chown -R baitline /app/data /app/personas
 USER baitline
