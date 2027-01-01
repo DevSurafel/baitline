@@ -1,12 +1,23 @@
-# Baitline
+<h1 align="center"><img src="docs/images/hero.svg" width="100%" alt="Baitline: AI characters that keep scammers talking, and write down what they give away"></h1>
 
-**Let AI answer the scammers. Waste their time, collect the evidence, protect real people.**
+<p align="center"><b>Let AI answer the scammers. Waste their time, collect the evidence, protect real people.</b></p>
 
-[![CI](https://github.com/DevSurafel/baitline/actions/workflows/ci.yml/badge.svg)](https://github.com/DevSurafel/baitline/actions/workflows/ci.yml)
+<p align="center">
+  <a href="https://github.com/DevSurafel/baitline/actions/workflows/ci.yml"><img src="https://github.com/DevSurafel/baitline/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-AGPL--3.0-17263a" alt="Code: AGPL-3.0"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.12%20or%203.13-17263a" alt="Python 3.12 or 3.13"></a>
+  <a href="#status"><img src="https://img.shields.io/badge/status-early%20release-f6c933" alt="Status: early release"></a>
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> &nbsp; <a href="#meet-the-personas">Personas</a> &nbsp; <a href="#safety-rules-enforced-in-code">Safety</a> &nbsp; <a href="#results">Results</a> &nbsp; <a href="#limitations">Limitations</a> &nbsp; <a href="docs/LEGAL.md">Legal checklist</a>
+</p>
 
 Baitline is an open-source, self-hosted scambaiter. A scammer calls, texts or emails your bait number or address, and a friendly, muddled AI character picks up. Margaret would love to help, dear, but Biscuit has just walked across the keyboard.
 
 While the scammer waits for Margaret to find her glasses, Baitline writes down what they give away: phone numbers, websites, wallets, bank accounts and the steps of the script. Every detail is linked to the line where they said it.
+
+<a id="status"></a>
 
 > **Status: early release (0.1).** Tested with automated tests, simulated scammers, a simulated phone line, and a live Telegram bot with the developer playing the scammer. It has **not** been tested on real scammers, real phone calls or live email yet. See [Limitations](#limitations).
 
@@ -32,7 +43,7 @@ docker compose up -d --build
 grep BAITLINE_ADMIN_TOKEN .env
 ```
 
-The first build downloads speech models' libraries and can take a while. For chat and email only, set `BAITLINE_EXTRAS=` in `.env` before building: the download is much smaller.
+The first build downloads the speech libraries and can take a while. For chat and email only, set `BAITLINE_EXTRAS=` in `.env` before building: the download is much smaller.
 
 Open http://localhost:8000, sign in with that token, choose **Try it**, and play the scammer.
 
@@ -68,6 +79,8 @@ flowchart LR
 - **Campaigns.** Conversations that share a detail or follow the same script are grouped with a timeline.
 - **Clips.** Pictures and captioned videos of the funny parts, with names and numbers masked and the caller's voice lowered.
 
+<p align="center"><img src="docs/images/clip.png" width="380" alt="A clip made from a simulated chat, with the numbers removed"><br><sub>A clip from a simulated chat. Numbers are removed before it is drawn.</sub></p>
+
 | Channel | How |
 | --- | --- |
 | Phone calls | Twilio or Telnyx, with local or cloud speech |
@@ -92,6 +105,10 @@ On Twilio, Telnyx, WhatsApp and Telegram, the persona **says that it is an AI** 
 
 ## Meet the personas
 
+![Their pets on a telephone line: Biscuit the cat, Waffles the dog, Admiral the parrot, Charlemagne the hamster, Commodore the tortoise and Focaccia the cat](docs/images/pets.svg)
+
+Every persona has a life that gets in the way of being scammed.
+
 | | |
 | --- | --- |
 | **Margaret**, 74 | Retired school cook. Would rather talk about her runner beans |
@@ -100,8 +117,6 @@ On Twilio, Telnyx, WhatsApp and Telegram, the persona **says that it is an AI** 
 | **Tobias**, 20 | Student. Asks whether you mean the actual window |
 | **Reginald**, 81 | Retired ship's radio operator. Say again all after "hello" |
 | **Lupe**, 36 | Night-shift baker. You woke her up |
-
-![A clip made from a simulated chat, with details masked](docs/images/clip.png)
 
 You can edit them in the dashboard, or [add one in your language](CONTRIBUTING.md#add-a-persona-in-your-language).
 
