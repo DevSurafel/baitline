@@ -32,7 +32,7 @@ RATE = 8000
         ("Kevin here. Listen to me.", "Kevin"),
         ("I told you. Rajesh will call.", "Rajesh"),
         ("Tell him that Rajesh called", "Rajesh"),
-        ("Go to www.fix-pc.top/login", "fix-pc"),
+        ("Go to www.fix-pc.example/login", "fix-pc"),
         ("Go to fix pc dot top", "dot top"),
         ("mail kevin at pay dot com", "pay dot"),
         ("Pay 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", "1A1zP1"),

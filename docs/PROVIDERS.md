@@ -60,9 +60,10 @@ Scammers must write to the bot first. Bots cannot start chats, and Baitline uses
 
 1. Create a Meta app with the WhatsApp product. Copy the token, phone number ID and app secret, and choose a verify token.
 2. Set the webhook to `https://YOUR-DOMAIN/webhooks/whatsapp` and subscribe to `messages`.
-3. Set `BAITLINE_WHATSAPP_ESCALATION_CONTACT`, for example an email address. It is added to the first reply.
+3. Publish the app. Until then Meta delivers only the samples you send from its dashboard, not real messages, not even your own.
+4. Set `BAITLINE_WHATSAPP_ESCALATION_CONTACT`, for example an email address. It is added to the first reply.
 
-Baitline sends only free-form replies inside the [24-hour customer service window](https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages) and has no code for templates, which are the only way to message somebody first. Service messages have been charged since 1 October 2026, so set `BAITLINE_WHATSAPP_USD_PER_MESSAGE`. WhatsApp is the least suitable channel for a decoy; expect Meta to disagree with this use.
+Baitline sends only free-form replies inside the [24-hour customer service window](https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages) and has no code for templates, which are the only way to message somebody first. Service messages have been charged since 1 October 2026, so set `BAITLINE_WHATSAPP_USD_PER_MESSAGE`. People with a WhatsApp username may arrive without a phone number, and are answered through their [business-scoped user ID](https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids/). WhatsApp is the least suitable channel for a decoy; expect Meta to disagree with this use.
 
 ### Email
 
@@ -83,7 +84,7 @@ Scammers often put an innocent person's address in the From line. So Baitline an
 
 Use synthetic catalogue voices only. Never clone a real person's voice without documented consent. Telnyx's policy prohibits it too. Read your AI provider's usage policy: some restrict impersonation or deception.
 
-**What has been tested:** the local options ran end to end over a simulated phone line. The cloud speech services and all live phone and messaging accounts have **not** been tried, because that needs accounts we do not have. Their request formats are covered by tests against the official documentation.
+**What has been tested:** the local options ran end to end over a simulated phone line. A live Telegram bot has answered short chats in which the developer played the scammer. WhatsApp received the sample message from Meta's dashboard, but no reply has reached a real phone. The cloud speech services, Twilio, Telnyx and live email have **not** been tried. Their request formats are covered by tests against the official documentation.
 
 ## Chainabuse
 

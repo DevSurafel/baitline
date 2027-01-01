@@ -292,12 +292,15 @@ async def whatsapp(request: Request) -> dict[str, bool]:
     for entry in json.loads(body).get("entry") or []:
         for change in entry.get("changes") or []:
             for m in (change.get("value") or {}).get("messages") or []:
-                if m.get("type") != "text":
+                # People with a WhatsApp username can arrive without a phone number.
+                # https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids/
+                sender = m.get("from") or m.get("from_user_id")
+                if m.get("type") != "text" or not sender:
                     continue
                 i = Inbound(
                     Channel.WHATSAPP,
                     "whatsapp",
-                    str(m["from"]),
+                    str(sender),
                     m["text"]["body"],
                     meta={"message_id": m.get("id", "")},
                 )

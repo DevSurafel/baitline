@@ -15,9 +15,9 @@ from baitline.sharing.chainabuse import Chainabuse, ChainabuseError
 BTC = "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"
 LINES = [
     "This is Kevin from Microsoft technical support, your computer has a virus.",
-    f"Download AnyDesk from www.fix-pc-now.top and pay bitcoin to {BTC}",
+    f"Download AnyDesk from www.fix-pc-now.example and pay bitcoin to {BTC}",
     "Or use routing number 021000021, account number 000123456789.",
-    "Call 212 555 0143 or mail kevin@fix-pc-now.top",
+    "Call 212 555 0143 or mail kevin@fix-pc-now.example",
 ]
 
 

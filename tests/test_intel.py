@@ -49,20 +49,20 @@ def test_spoken_numbers():
 
 
 def test_deobfuscation():
-    assert deobfuscate("hxxps://evil[.]top") == "https://evil.top"
+    assert deobfuscate("hxxps://evil[.]example") == "https://evil.example"
     assert deobfuscate("help at secure-bank dot com") == "help@secure-bank.com"
     assert deobfuscate("look at the dot on the screen") == "look at the dot on the screen"
 
 
 def test_indicator_types():
     got = find(
-        "Call +1 212 555 0143 or mail Help@Secure-Pay.xyz. Go to https://login.secure-pay.xyz/a?b=1. "
+        "Call +1 212 555 0143 or mail Help@Secure-Pay.example. Go to https://login.secure-pay.example/a?b=1. "
         "IBAN DE89 3704 0044 0532 0130 00. Install AnyDesk, then buy a Steam card or use Zelle. "
         "My telegram is @kevin_support1"
     )
     for want in [
-        (T.PHONE, "+12125550143"), (T.EMAIL, "help@secure-pay.xyz"), (T.DOMAIN, "secure-pay.xyz"),
-        (T.URL, "https://login.secure-pay.xyz/a?b=1"), (T.IBAN, "DE89370400440532013000"),
+        (T.PHONE, "+12125550143"), (T.EMAIL, "help@secure-pay.example"), (T.DOMAIN, "secure-pay.example"),
+        (T.URL, "https://login.secure-pay.example/a?b=1"), (T.IBAN, "DE89370400440532013000"),
         (T.APP, "AnyDesk"), (T.GIFT_CARD, "Steam"), (T.PAYMENT_APP, "Zelle"), (T.HANDLE, "@kevin_support1"),
     ]:  # fmt: skip
         assert want in got, want

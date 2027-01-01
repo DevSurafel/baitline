@@ -4,6 +4,8 @@ Run on 23 December 2026, on 2 CPU cores with 8 GB of memory and no GPU.
 
 > **These are simulations.** AI models or fixed lines play the scammer. They show whether the system behaves as designed. They say nothing about how long a real scammer would stay on the line. Real results will be added only from a real deployment.
 
+The made-up websites in the scenarios and recorded chats were renamed to end in `.example` afterwards, so that nobody's real site is ever named as a scam. Nothing else in the recordings was changed.
+
 ## 1. Conversations with a simulated scammer
 
 Eight scam scenarios ([scenarios.yaml](scenarios.yaml)), each with details planted for Baitline to find. "Prepared lines" means no AI model at all.

@@ -12,8 +12,8 @@
 ```bash
 git clone https://github.com/DevSurafel/baitline && cd baitline
 cp .env.example .env
-sed -i "s/^BAITLINE_ADMIN_TOKEN=.*/BAITLINE_ADMIN_TOKEN=$(openssl rand -hex 32)/" .env
-sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+perl -pi -e "s/^BAITLINE_ADMIN_TOKEN=.*/BAITLINE_ADMIN_TOKEN=$(openssl rand -hex 32)/" .env
+perl -pi -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
 docker compose up -d --build
 ```
 
@@ -58,7 +58,7 @@ BAITLINE_LLM_INPUT_USD_PER_MTOK=0.10
 BAITLINE_LLM_OUTPUT_USD_PER_MTOK=0.50
 ```
 
-Anthropic's [usage policy](https://www.anthropic.com/legal/aup) says people must be told they are talking to an AI. So Claude only writes in chats that open with the disclosure. Where the persona stays in character (email), Baitline uses its prepared lines, unless you set `BAITLINE_ALWAYS_DISCLOSE_AI=true`. The policy does not mention scambaiting, so read it yourself before you use this with real scammers. This connection is tested against the documentation, not with a live key.
+Anthropic's [usage policy](https://www.anthropic.com/legal/aup) says people must be told they are talking to an AI. So Claude only writes in chats that open with the disclosure. Where the persona stays in character (email), Baitline uses its prepared lines, unless you set `BAITLINE_ALWAYS_DISCLOSE_AI=true`. The policy does not mention scambaiting, so read it yourself before you use this with real scammers. This connection has been used live with `claude-haiku-5-5` in short Telegram chats. The safety simulations have not been run with it.
 
 ## Operating it
 
