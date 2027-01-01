@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import uuid
 from pathlib import Path
 from typing import Annotated
@@ -62,11 +63,20 @@ async def _simulate(cfg: Settings, persona: str, show_state: bool) -> None:
     await db.close()
 
 
+def hide_query(record: logging.LogRecord) -> bool:
+    """Keep query strings out of the access log: Meta puts the verify token there."""
+    if isinstance(record.args, tuple) and len(record.args) == 5:
+        client, method, path, *rest = record.args
+        record.args = (client, method, str(path).split("?")[0], *rest)
+    return True
+
+
 @app.command()
 def serve(host: str = "127.0.0.1", port: int = 8000) -> None:
     """Run the server: webhooks, API and dashboard. Use one process only."""
     import uvicorn
 
+    logging.getLogger("uvicorn.access").addFilter(hide_query)
     uvicorn.run("baitline.api.app:create_app", factory=True, host=host, port=port, workers=1)
 
 

@@ -25,7 +25,7 @@ async def test_whole_flow_on_postgres(make_settings, chat):
             e,
             [
                 "Microsoft support, your computer has a virus.",
-                "Call 212 555 0143 or go to www.fix-pc.top",
+                "Call 212 555 0143 or go to www.fix-pc.example",
             ],
             channel=Channel.SMS,
             provider="twilio",

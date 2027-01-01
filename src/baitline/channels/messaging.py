@@ -100,12 +100,14 @@ class WhatsAppAdapter(_Http):
         if row.idx == 0 and s.whatsapp_escalation_contact:
             # Meta's policy asks automated accounts to offer a way to reach a person.
             text = f"{text}\n\nTo reach a person: {s.whatsapp_escalation_contact}"
+        # A phone number is digits only. Anything else is a business-scoped user ID.
+        field = "to" if recipient.lstrip("+").isdigit() else "recipient"
         r = await self._http.post(
             f"https://graph.facebook.com/{s.whatsapp_api_version}/{s.whatsapp_phone_number_id}/messages",
             json={
                 "messaging_product": "whatsapp",
                 "recipient_type": "individual",
-                "to": recipient,
+                field: recipient,
                 "type": "text",
                 "text": {"preview_url": False, "body": text[:4096]},
             },

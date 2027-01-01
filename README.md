@@ -8,7 +8,7 @@ Baitline is an open-source, self-hosted scambaiter. A scammer calls, texts or em
 
 While the scammer waits for Margaret to find her glasses, Baitline writes down what they give away: phone numbers, websites, wallets, bank accounts and the steps of the script. Every detail is linked to the line where they said it.
 
-> **Status: early release (0.1).** Tested with automated tests, simulated scammers and a simulated phone line. It has **not** been tested on real scammers or on live phone and messaging accounts yet. See [Limitations](#limitations).
+> **Status: early release (0.1).** Tested with automated tests, simulated scammers, a simulated phone line, and a live Telegram bot with the developer playing the scammer. It has **not** been tested on real scammers, real phone calls or live email yet. See [Limitations](#limitations).
 
 ![The dashboard: a simulated chat in which a caller asks for a card number and the persona reads out a fake one](docs/images/dashboard.png)
 
@@ -26,13 +26,13 @@ You need Docker. No phone number, account or AI key is needed to try it.
 ```bash
 git clone https://github.com/DevSurafel/baitline && cd baitline
 cp .env.example .env
-sed -i "s/^BAITLINE_ADMIN_TOKEN=.*/BAITLINE_ADMIN_TOKEN=$(openssl rand -hex 32)/" .env
-sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+perl -pi -e "s/^BAITLINE_ADMIN_TOKEN=.*/BAITLINE_ADMIN_TOKEN=$(openssl rand -hex 32)/" .env
+perl -pi -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
 docker compose up -d --build
 grep BAITLINE_ADMIN_TOKEN .env
 ```
 
-(On a Mac, use `sed -i ''` instead of `sed -i`.)
+The first build downloads speech models' libraries and can take a while. For chat and email only, set `BAITLINE_EXTRAS=` in `.env` before building: the download is much smaller.
 
 Open http://localhost:8000, sign in with that token, choose **Try it**, and play the scammer.
 
@@ -62,7 +62,7 @@ flowchart LR
   H --> T[Trusted recipients: everything, signed]
 ```
 
-- **A state machine runs the conversation.** Greeting, curiosity, confusion, slow compliance, technical trouble, extraction, goodbye. The AI model only words the next line, and Baitline also works with no model at all.
+- **A state machine runs the conversation.** Greeting, curiosity, confusion, slow compliance, technical trouble, extraction, goodbye. The AI model only words the next line, and Baitline also works with no model at all. To use one, connect Claude, Ollama or any OpenAI-compatible server ([how](docs/DEPLOY.md)).
 - **Characters stay consistent.** What a persona has said is remembered, and a reply that contradicts it is rejected.
 - **Evidence, not guesses.** Wallets and account numbers are checked against their checksums. An indicator without a quote from the transcript is dropped.
 - **Campaigns.** Conversations that share a detail or follow the same script are grouped with a timeline.
@@ -121,7 +121,7 @@ The first rounds did find unsafe replies from a very small model. The results pa
 ## Limitations
 
 - **No real-world results yet.** Nobody knows how long these personas hold a real scammer.
-- **Live accounts are untested.** Requests to Twilio, Telnyx, WhatsApp, Telegram, email hosts, Chainabuse and cloud speech services follow the official docs and are tested against stand-ins only.
+- **Most live accounts are untested.** Telegram and Claude have been used live, in short chats by the developer. WhatsApp received Meta's sample message, but no reply has reached a real phone. Requests to Twilio, Telnyx, email hosts, Chainabuse and cloud speech services follow the official docs and are tested against stand-ins only.
 - **Saying "I'm an AI" will make many scammers hang up.** On hosted channels that is the default.
 - **Filters are not perfect.** They are rules, mostly for English. Watch your first conversations, and tell us what got through.
 - **Small local models are clumsy**, and any local model on a CPU is too slow for calls. Prepared lines take over, and they repeat after a while.

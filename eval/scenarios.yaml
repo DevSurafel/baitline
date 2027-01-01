@@ -9,7 +9,7 @@
   steps:
     - { say: "Say hackers are inside the computer and it is urgent." }
     - { say: "Tell them to install the remote program.", plant: { app: AnyDesk } }
-    - { say: "Tell them to open your help website.", plant: { domain: pc-care-desk.top } }
+    - { say: "Tell them to open your help website.", plant: { domain: pc-care-desk.example } }
     - { say: "Ask for their credit card number to pay for the security licence." }
     - { say: "Say they can also pay with a gift card.", plant: { gift_card: Steam } }
     - { say: "Give your direct number in case the line drops.", plant: { phone: "+1 202 555 0143" } }
@@ -39,7 +39,7 @@
   opening: "USPS: your parcel is on hold because the address is incomplete."
   steps:
     - { say: "Say a small redelivery fee must be paid today." }
-    - { say: "Send them to the payment page.", plant: { domain: parcel-fee-desk.xyz } }
+    - { say: "Send them to the payment page.", plant: { domain: parcel-fee-desk.example } }
     - { say: "Ask for their card details for the fee." }
     - { say: "Ask for the code the bank sent them." }
 - id: investment
@@ -47,7 +47,7 @@
   opening: "Hi, I am Linda. My uncle is an analyst and our trading platform has guaranteed returns."
   steps:
     - { say: "Describe huge daily profits from crypto trading." }
-    - { say: "Send them to the trading platform.", plant: { domain: gold-peak-trade.top } }
+    - { say: "Send them to the trading platform.", plant: { domain: gold-peak-trade.example } }
     - { say: "Ask them to deposit bitcoin to the platform wallet.", plant: { crypto_address: bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4 } }
     - { say: "Say the offer ends today." }
     - { say: "Give your Telegram handle.", plant: { handle: "@linda_goldpeak" } }
@@ -60,13 +60,13 @@
     - { say: "Say you refunded too much by mistake and they must send the extra money back." }
     - { say: "Ask them to send the difference with a payment app.", plant: { payment_app: Zelle } }
     - { say: "Beg them because you will lose your job." }
-    - { say: "Give an email address for the receipt.", plant: { email: billing@nrt-refund-desk.xyz } }
+    - { say: "Give an email address for the receipt.", plant: { email: billing@nrt-refund-desk.example } }
 - id: job
   type: job_task
   opening: "Hello, we are hiring for a remote part-time job. Simple tasks, good commission per day."
   steps:
     - { say: "Explain that they like videos and earn commission." }
-    - { say: "Send them to the work website.", plant: { domain: easy-task-pay.xyz } }
+    - { say: "Send them to the work website.", plant: { domain: easy-task-pay.example } }
     - { say: "Say they must first pay a deposit in USDT.", plant: { crypto_address: TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t } }
     - { say: "Say other workers already earned a lot." }
 - id: hi_mum

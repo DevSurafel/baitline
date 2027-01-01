@@ -6,7 +6,7 @@ from baitline.api.app import create_app
 AUTH = {"Authorization": "Bearer test-token-0123456789"}
 LINES = [
     "This is Kevin from Microsoft technical support, your computer has a virus.",
-    "Go to www.fix-pc-now.top and call 212 555 0143",
+    "Go to www.fix-pc-now.example and call 212 555 0143",
     "Are you listening to me?",
 ]
 
@@ -88,7 +88,7 @@ def test_review_and_exports(client):
     )
     assert (
         client.get("/api/export/feed.json", headers=AUTH).json()["indicators"][0]["value"]
-        == "fix-pc-now.top"
+        == "fix-pc-now.example"
     )
     r = client.post(
         "/api/recipients",

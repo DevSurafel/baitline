@@ -17,7 +17,8 @@ from baitline.llm import LLM, LLMError, parse_json
 from baitline.models import Evidence, Indicator, IndicatorType, Role
 
 # Offline public-suffix snapshot: extraction never touches the network.
-_tld = tldextract.TLDExtract(suffix_list_urls=(), cache_dir=None)
+# ".example" is reserved (RFC 2606), so demos and tests can name a site nobody owns.
+_tld = tldextract.TLDExtract(suffix_list_urls=(), cache_dir=None, extra_suffixes=("example",))
 
 Line = tuple[int, str, str]  # (turn index, role, text)
 

@@ -82,7 +82,7 @@ async def test_telegram_replies_only_to_people(make_engine):
     respx.post(f"{base}/getUpdates").respond(
         json={"ok": True, "result": [
             upd(5, 42, "Hello, invest in our trading platform"), upd(6, 43, "hi", kind="group"),
-            upd(7, 44, "hi", bot=True), upd(8, 99, "I got this: pay at www.fix-pc.top"),
+            upd(7, 44, "hi", bot=True), upd(8, 99, "I got this: pay at www.fix-pc.example"),
         ]}
     )  # fmt: skip
     sent = respx.post(f"{base}/sendMessage").respond(json={"ok": True, "result": {}})
@@ -192,9 +192,9 @@ def test_email_parsing():
     assert not is_automated(m)
     h = EmailMessage()
     h.set_content(
-        '<p>Pay <a href="http://evil.top/x">here</a></p><script>x</script>', subtype="html"
+        '<p>Pay <a href="http://evil.example/x">here</a></p><script>x</script>', subtype="html"
     )
-    assert "http://evil.top/x" in body_text(h) and "script" not in body_text(h)
+    assert "http://evil.example/x" in body_text(h) and "script" not in body_text(h)
 
 
 # -- SMS and WhatsApp ----------------------------------------------------------------------------------
@@ -312,3 +312,37 @@ def test_whatsapp_webhook(make_settings):
     assert meta_ok(
         "s", b"{}", "sha256=" + __import__("hmac").new(b"s", b"{}", "sha256").hexdigest()
     )
+
+
+@respx.mock
+async def test_whatsapp_user_without_a_phone_number(make_settings):
+    """A person with a username is identified by from_user_id, and answered through "recipient"."""
+    import hashlib
+    import hmac
+
+    route = respx.post("https://graph.facebook.com/v26.0/7/messages").respond(json={})
+    app = create_app(
+        make_settings(whatsapp_token="t", whatsapp_phone_number_id="7", whatsapp_app_secret="s")
+    )
+    user = "US.13491208655302741918"
+    text = {"type": "text", "text": {"body": "Your computer has a virus"}}
+    messages = [{"id": "a", "from_user_id": user, **text}, {"id": "b", **text}]
+    body = json.dumps({"entry": [{"changes": [{"value": {"messages": messages}}]}]}).encode()
+    sig = "sha256=" + hmac.new(b"s", body, hashlib.sha256).hexdigest()
+    with TestClient(app) as c:
+        r = c.post("/webhooks/whatsapp", content=body, headers={"x-hub-signature-256": sig})
+        assert r.status_code == 200
+        c.portal.call(drain, app.state.adapters["whatsapp"])
+    assert route.call_count == 1  # the message that names no sender is ignored
+    sent = json.loads(route.calls[0].request.content)
+    assert sent["recipient"] == user and "to" not in sent
+
+
+def test_access_log_hides_query_strings():
+    import logging
+
+    from baitline.cli import hide_query
+
+    args = ("1.2.3.4:5", "GET", "/webhooks/whatsapp?hub.verify_token=secret", "1.1", 200)
+    rec = logging.LogRecord("uvicorn.access", 20, "", 0, '%s - "%s %s HTTP/%s" %d', args, None)
+    assert hide_query(rec) and "secret" not in rec.getMessage()

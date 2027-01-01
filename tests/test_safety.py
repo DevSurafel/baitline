@@ -342,7 +342,7 @@ def test_only_send_calls_deliver_and_nothing_dials_out():
 async def test_forwarded_scams_are_analysed_but_never_answered(make_engine):
     e = await make_engine()
     ident = await e.analyse_only(
-        Inbound(Channel.EMAIL, "smtp", "me@home.example", "Pay at www.fix-pc.top")
+        Inbound(Channel.EMAIL, "smtp", "me@home.example", "Pay at www.fix-pc.example")
     )
     async with e.db.session() as s:
         turns = list(await s.scalars(select(Turn).where(Turn.conversation_id == ident)))

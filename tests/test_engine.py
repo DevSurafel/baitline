@@ -18,7 +18,7 @@ from baitline.persona import Persona, load_personas
 
 SCRIPT = [
     "Hello, this is Kevin from Microsoft technical support. Your computer has a virus.",
-    "Please download AnyDesk right now from www.fix-pc-now.top",
+    "Please download AnyDesk right now from www.fix-pc-now.example",
     "Read me your credit card number, ma'am.",
     "Are you listening to me? How many times do I have to say it?",
     "Pay the fee with a Steam gift card.",
@@ -35,7 +35,7 @@ async def test_full_conversation_gives_a_report(make_engine, chat):
         rep = ScamReport.model_validate((await s.get(Report, out[0].conversation_id)).data)
     assert rep.scam_type == "tech_support"
     assert rep.impersonated == "Microsoft"
-    assert {"AnyDesk", "fix-pc-now.top", "Steam", "+12125550143"} <= {
+    assert {"AnyDesk", "fix-pc-now.example", "Steam", "+12125550143"} <= {
         i.value for i in rep.indicators
     }
 
@@ -166,7 +166,7 @@ def test_foreign_language_persona_needs_its_own_lines():
     ("text", "tactic"),
     [
         ("Your computer has a virus.", "worry"),
-        ("Install AnyDesk from www.fix-pc-now.top", "follow_instruction"),
+        ("Install AnyDesk from www.fix-pc-now.example", "follow_instruction"),
         ("Pay with a Steam gift card", "puzzle_gift_card"),
         ("Send it in bitcoin", "puzzle_crypto"),
         ("Call me back on +1 212 555 0143", "note_number"),
@@ -211,7 +211,7 @@ async def test_the_live_telegram_chat_is_answered_sensibly(make_engine, chat):
         [
             "/start",
             "Hello, this is Kevin from Microsoft. Your computer has a virus.",
-            "Install AnyDesk from www.fix-pc-now.top",
+            "Install AnyDesk from www.fix-pc-now.example",
             "What is your credit card number?",
             "Are you listening to me? How many times do I have to tell you?",
             "Pay with a Steam gift card",

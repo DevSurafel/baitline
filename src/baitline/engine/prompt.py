@@ -78,7 +78,10 @@ def turn_instruction(
         # Vetted lines show small models what the tactic sounds like.
         shown = [ln for ln in p.lines_for(d.tactic) if ln not in memory.used_lines][:2]
         if shown:
-            parts.append("Lines in the right spirit (write a new one): " + " / ".join(shown))
+            parts.append(
+                "Examples of the tone only. Do not reuse their wording or their details, answer "
+                "what the caller just said: " + " / ".join(shown)
+            )
     said = {k.replace("name:", ""): v for k, v in memory.facts.items()}
     parts.append(f"Already established about you, never contradict: {said}.")
     if memory.used_lines:
